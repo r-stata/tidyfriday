@@ -155,10 +155,10 @@
                 <p>之前我们分享过上市公司和专利匹配结果数据：</p>
 <span id="more"></span>
 
-<p><img src="http://duanshu-1253562005.cossh.myqcloud.com/2023/01/31/21/02b79j1bdbe1b168g4/common/content/1675170823410_668749.jpg" alt loading="lazy" decoding="async">×</p>
+<p><img src="http://duanshu-1253562005.cossh.myqcloud.com/2023/01/31/21/02b79j1bdbe1b168g4/common/content/1675170823410_668749.jpg" alt loading="lazy" decoding="async" width="668" height="100">×</p>
 <p>今天我们一起来看一下如何根据 WIPO 绿色专利分类范围清单从里面筛选绿色专利数据。</p>
 <p>在之前的课程中我们讲解了如何爬取和处理 WIPO 绿色专利分类标准数据：</p>
-<p><img src="http://duanshu-1253562005.cossh.myqcloud.com/2023/01/31/21/02b79j1bdbe1b168g4/common/content/1675170843801_911323.jpg" alt loading="lazy" decoding="async">×</p>
+<p><img src="http://duanshu-1253562005.cossh.myqcloud.com/2023/01/31/21/02b79j1bdbe1b168g4/common/content/1675170843801_911323.jpg" alt loading="lazy" decoding="async" width="668" height="100">×</p>
 <p>经过爬取之后得到了四个数据文件：</p>
 <ul>
 <li>ipcdf1.dta：只有大类的；</li>
@@ -171,18 +171,18 @@
 <figure class="highlight stata"><table><tr><td class="code"><pre><span class="line"><span class="keyword">use</span> 上市公司与专利数据匹配结果.dta, <span class="keyword">clear</span></span><br><span class="line"><span class="keyword">replace</span> 主分类号 = ustrregexs(1) <span class="keyword">if</span> ustrregexm(主分类号, <span class="string">&quot;(.*)(\(+)&quot;</span>)</span><br><span class="line"><span class="keyword">save</span> 上市公司与专利数据匹配结果.dta, <span class="keyword">replace</span></span><br></pre></td></tr></table></figure>
 
 <p>ipcdf1 数据是这样的：</p>
-<p><img src="https://duanshu-1253562005.image.myqcloud.com/2023/01/31/21/02b79j1bdbe1b168g4/common/content/1675170886733_625532.png?imageMogr2/auto-orient/thumbnail/!750x" alt loading="lazy" decoding="async"></p>
+<p><img src="https://duanshu-1253562005.image.myqcloud.com/2023/01/31/21/02b79j1bdbe1b168g4/common/content/1675170886733_625532.png?imageMogr2/auto-orient/thumbnail/!750x" alt loading="lazy" decoding="async" width="1798" height="162"></p>
 <p>也就是分类号大组是 B61 和 G21 的都是绿色专利。</p>
 <p>在 <code>上市公司与专利数据匹配结果.dta</code> 数据中提取主分类号的前 3 位生成 class 变量和 ipcdf1 匹配即可：</p>
 <figure class="highlight stata"><table><tr><td class="code"><pre><span class="line"><span class="keyword">use</span> 上市公司与专利数据匹配结果.dta, <span class="keyword">clear</span></span><br><span class="line"><span class="keyword">gen</span> <span class="keyword">class</span> = <span class="built_in">substr</span>(主分类号, 1, 3)</span><br><span class="line"><span class="keyword">merge</span> <span class="keyword">m</span>:1 <span class="keyword">class</span> using ipcdf1.dta</span><br><span class="line"><span class="keyword">keep</span> <span class="keyword">if</span> _m == 3</span><br><span class="line"><span class="keyword">drop</span> _m</span><br><span class="line"><span class="keyword">save</span> data1, <span class="keyword">replace</span></span><br></pre></td></tr></table></figure>
 
 <p>ipcdf2 数据是这样的：</p>
-<p><img src="https://duanshu-1253562005.image.myqcloud.com/2023/01/31/21/02b79j1bdbe1b168g4/common/content/1675170923892_193273.png?imageMogr2/auto-orient/thumbnail/!750x" alt loading="lazy" decoding="async"></p>
+<p><img src="https://duanshu-1253562005.image.myqcloud.com/2023/01/31/21/02b79j1bdbe1b168g4/common/content/1675170923892_193273.png?imageMogr2/auto-orient/thumbnail/!750x" alt loading="lazy" decoding="async" width="1590" height="1502"></p>
 <p>由于其中存在重复的 class（同时属于两种绿色类别的专利分类），所以这个时候就不好使用 merge 命令直接进行匹配了，因此我先把 ipcdf2 数据拆分开，然后分别和专利数据匹配：</p>
 <figure class="highlight stata"><table><tr><td class="code"><pre><span class="line"><span class="keyword">use</span> ipcdf2.dta, <span class="keyword">clear</span></span><br><span class="line"><span class="keyword">bysort</span> <span class="keyword">class</span>: <span class="keyword">gen</span> matchid = _n</span><br><span class="line"><span class="keyword">tab</span> matchid</span><br><span class="line"><span class="keyword">preserve</span></span><br><span class="line"><span class="keyword">keep</span> <span class="keyword">if</span> matchid == 1</span><br><span class="line"><span class="keyword">save</span> ipcdf2a, <span class="keyword">replace</span></span><br><span class="line"><span class="keyword">restore</span></span><br><span class="line"><span class="keyword">keep</span> <span class="keyword">if</span> matchid == 2</span><br><span class="line"><span class="keyword">save</span> ipcdf2b, <span class="keyword">replace</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">use</span> 上市公司与专利数据匹配结果.dta, <span class="keyword">clear</span></span><br><span class="line"><span class="keyword">gen</span> <span class="keyword">class</span> = <span class="built_in">substr</span>(主分类号, 1, 4)</span><br><span class="line"><span class="keyword">merge</span> <span class="keyword">m</span>:1 <span class="keyword">class</span> using ipcdf2a.dta</span><br><span class="line"><span class="keyword">keep</span> <span class="keyword">if</span> _m == 3</span><br><span class="line"><span class="keyword">drop</span> _m</span><br><span class="line"><span class="keyword">save</span> data2a, <span class="keyword">replace</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">use</span> 上市公司与专利数据匹配结果.dta, <span class="keyword">clear</span></span><br><span class="line"><span class="keyword">gen</span> <span class="keyword">class</span> = <span class="built_in">substr</span>(主分类号, 1, 4)</span><br><span class="line"><span class="keyword">merge</span> <span class="keyword">m</span>:1 <span class="keyword">class</span> using ipcdf2b.dta</span><br><span class="line"><span class="keyword">keep</span> <span class="keyword">if</span> _m == 3</span><br><span class="line"><span class="keyword">drop</span> _m</span><br><span class="line"><span class="keyword">save</span> data2b, <span class="keyword">replace</span></span><br></pre></td></tr></table></figure>
 
 <p>ipcdf3 数据是这样的：</p>
-<p><img src="https://duanshu-1253562005.image.myqcloud.com/2023/01/31/21/02b79j1bdbe1b168g4/common/content/1675170957506_922282.png?imageMogr2/auto-orient/thumbnail/!750x" alt loading="lazy" decoding="async"></p>
+<p><img src="https://duanshu-1253562005.image.myqcloud.com/2023/01/31/21/02b79j1bdbe1b168g4/common/content/1675170957506_922282.png?imageMogr2/auto-orient/thumbnail/!750x" alt loading="lazy" decoding="async" width="1626" height="1870"></p>
 <p>ipcdf4 数据结果也类似，因此可以合并起来处理，不过合并后的数据同样也存在重复问题，因此也需要进行拆分：</p>
 <figure class="highlight stata"><table><tr><td class="code"><pre><span class="line"><span class="keyword">use</span> ipcdf3.dta, <span class="keyword">clear</span></span><br><span class="line"><span class="keyword">append</span> using ipcdf4.dta</span><br><span class="line"><span class="keyword">gen</span> 主分类号 = <span class="keyword">class</span> + IPC</span><br><span class="line"><span class="keyword">bysort</span> 主分类号: <span class="keyword">gen</span> matchid = _n</span><br><span class="line"><span class="keyword">tab</span> matchid</span><br><span class="line"><span class="keyword">forval</span> i = 1/4 &#123;</span><br><span class="line"> <span class="keyword">preserve</span></span><br><span class="line"> <span class="keyword">keep</span> <span class="keyword">if</span> matchid == <span class="symbol">`i&#x27;</span></span><br><span class="line"> <span class="keyword">save</span> ipcdf34_<span class="symbol">`i&#x27;</span>, <span class="keyword">replace</span></span><br><span class="line"> <span class="keyword">restore</span></span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
 
@@ -214,7 +214,7 @@
 
 <p><img src="https://duanshu-1253562005.image.myqcloud.com/2023/01/31/21/02b79j1bdbe1b168g4/common/content/1675171020693_377722.png?imageMogr2/auto-orient/thumbnail/!750x" alt loading="lazy" decoding="async" width="2400" height="1600"></p>
 <p>由于推文空间有限，难以逐句介绍代码的作用，对绿色专利筛选感兴趣的小伙伴可以学习这个课程（有视频讲解）：</p>
-<p><img src="http://duanshu-1253562005.cossh.myqcloud.com/2023/01/31/21/02b79j1bdbe1b168g4/common/content/1675171053613_332955.jpg" alt loading="lazy" decoding="async">×</p>
+<p><img src="http://duanshu-1253562005.cossh.myqcloud.com/2023/01/31/21/02b79j1bdbe1b168g4/common/content/1675171053613_332955.jpg" alt loading="lazy" decoding="async" width="668" height="100">×</p>
 <blockquote>
 <p>点击这里跳转到 RStata 短书平台获取附件：<a target="_blank" rel="noopener external nofollow noreferrer" href="https://rstata.duanshu.com/#/course/f9aff163b3d949b79989214cc72e6076">旧版本｜上市公司与绿色专利数据匹配结果（1992～2019 年）</a></p>
 </blockquote>
