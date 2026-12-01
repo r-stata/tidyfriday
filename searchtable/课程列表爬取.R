@@ -6,13 +6,13 @@ cookies = c(
   MEIQIA_TRACK_ID = "3LPh7u9nLBszqvB5ksWJSNZQAAd",
   MEIQIA_VISIT_ID = "3LPh7q2sNqwKf5XHJbw5dS5RoXc",
   Hm_lvt_64c33900b1f45b302e16a732efb245b6 = "1793366917,1793383808,1794643427,1794736021",
-  `_clck` = "164110b^2^gbd^0^2444",
-  Hm_lvt_8659756219f35439f2eecb18bd255656 = "1795182732,1795194220,1795277751,1795331941",
-  auid = "44597599194d406d93179c10abdee6d9",
-  `_clsk` = "rmfz5q^1795364964488^6^1^h.clarity.ms/collect",
-  ds_auth = "eyJ1aWQiOjEwOTczNiwic2lkIjoiMDJiNzlqMWJkYmUxYjE2OGc0IiwicnQiOiJiMjU4ZGZhMTQ0YzU0OWJlOGM5Y2ZiNjU4Y2VhYzE3MCIsImV4cCI6MTc5NTM4NjU2NH0.fwmiYvbmJ1k3qiL-TmvIAkFnF8jmMZ7BT4IEZdQ8kLk",
-  `ds-csrf-token` = "eyJpdiI6IkJFQUxiYTZ3SjBCNzFvYllEd0FTa0E9PSIsInZhbHVlIjoiQ25GZnZNbEZrUXdkTmJCNzVnbyszS1lpbkVwNFJwNmZcL2ZkdEVlZFBGb0hkcHVKRmJ1RktXZTJKaEwrbWxESmdnamJQU1BIVXhxcm1EVDdYaDlpTjZ3PT0iLCJtYWMiOiJhNjBiZGI4NDllNWI4ODMyZTc2ODFiZGFjNmEyZmYwOTY3ZmNjZjUzMzlkMzNkODI1MWE3OWMwZDcyNzQxYzZlIn0=",
-  deprecated_duanshu_session = "eyJpdiI6InA0ZUI2clwvcjZLRXRXekxaUkw2Z21nPT0iLCJ2YWx1ZSI6IkpzT09rOUNtR1R5KzNnczFXREU4c0Zic1o3ZWdZNGJFalVYUGpIWFpNY0g2NmJWUDVLbVRMSVNjVFlXM093WE5qSGlxMmR4b1ZTSFhNa1BtZk1DekNnPT0iLCJtYWMiOiI3MTI2ZDg3ZGJiZTA0Nzg0YWNmMjJmYjAwNTc2ZjNiNGZlODZlYzFkNjQwNTcxZGE1NDIwOGFjNDUxNTkyMzIxIn0="
+  Hm_lvt_8659756219f35439f2eecb18bd255656 = "1795884158,1795954856,1796032215,1796058346",
+  `_clck` = "164110b^2^gbm^0^2444",
+  auid = "7d713238ae274948b44d8218a5834dfa",
+  `_clsk` = "e78dve^1796111761604^5^1^a.clarity.ms/collect",
+  ds_auth = "eyJ1aWQiOjEwOTczNiwic2lkIjoiMDJiNzlqMWJkYmUxYjE2OGc0IiwicnQiOiI5ZDE4ODBlN2VhMjY0MGM3YmI1ZmQxYjc1ZDliYjAxZiIsImV4cCI6MTc5NjEzMzM4MH0.A2svPcWIypFpXJSCgIqoGJKrZKxkpj2_SZKkxTcbTjk",
+  `ds-csrf-token` = "eyJpdiI6IlpaUnJZYzRQTWFoQkZOWVFySzBBQmc9PSIsInZhbHVlIjoiWGpiOEdjM3NkTVlBNUttWGZnQ0dkUTNaZzNrSGlIYnpndDhadHJsMWl1ekJ3Z0NyVXVnbGtcL3FLWnpBZ2w5SDB1NWEwV2tRQnhRQ1FZWDdhWnJLK1NBPT0iLCJtYWMiOiJhM2JkOGVkMzIxOTA0NzVkZjU5ZTViZjgzZDc3NmUyZGE1YmFjNThiZDkzNzg0ZGVhZjY3ODQ3MTcwZWRmMGU3In0=",
+  deprecated_duanshu_session = "eyJpdiI6InBaeXJKZnJzWWNXSlVPUmpiY1orYlE9PSIsInZhbHVlIjoiNUNFM1BMU3kzQmR2K1FZNWZXQ2pZZ1wvVDExSHd3NmhCRVVZNFMwaFpSUkZ4dzdDYytKNEZCUmxZWmd4R3NBREVTZDBvNGxmZ2ZsSXo4OGVJSitrcFNnPT0iLCJtYWMiOiIxYzgxNjVjNThkZjE2MTRkNzQyYTY5NGY3NjA3MjhkYzZjODg3NDA5MzM0YWJjYTI2ZGE4MTExNmFiYzU4ZGM3In0="
 )
 
 headers = c(
@@ -21,16 +21,16 @@ headers = c(
   origin = "https://my.duanshu.com",
   priority = "u=1, i",
   referer = "https://my.duanshu.com/",
-  `sec-ch-ua` = '"Not-A.Brand";v="99", "Google Chrome";v="157", "Chromium";v="157"',
+  `sec-ch-ua` = '"Chromium";v="158", "Not.A/Brand";v="24", "Google Chrome";v="158"',
   `sec-ch-ua-mobile` = "?0",
   `sec-ch-ua-platform` = '"macOS"',
   `sec-fetch-dest` = "empty",
   `sec-fetch-mode` = "cors",
   `sec-fetch-site` = "same-site",
-  `user-agent` = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Safari/537.36",
+  `user-agent` = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
   `x-shop` = "02b79j1bdbe1b168g4",
   `x-shop-platform` = "duanshu"
-) 
+)
 
 params = list(
   page = "1",
@@ -54,7 +54,7 @@ lst$response$data %>%
   select(title, status, price, hashid, create_time) %>% 
   unnest() %>% 
   mutate(create_time = ymd_hms(create_time)) %>% 
-  filter(create_time >= ymd_hms("2026-11-15 00:00:00")) %>% 
+  filter(create_time >= ymd_hms("2026-11-22 00:00:00")) %>% 
   mutate(hashid = paste0("https://rstata.duanshu.com/#/course/", hashid)) %>% 
   rename(链接 = hashid) %>% 
   select(-create_time, -status, -price) %>% 
