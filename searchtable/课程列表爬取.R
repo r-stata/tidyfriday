@@ -6,13 +6,13 @@ cookies = c(
   MEIQIA_TRACK_ID = "3LPh7u9nLBszqvB5ksWJSNZQAAd",
   MEIQIA_VISIT_ID = "3LPh7q2sNqwKf5XHJbw5dS5RoXc",
   Hm_lvt_64c33900b1f45b302e16a732efb245b6 = "1793366917,1793383808,1794643427,1794736021",
-  Hm_lvt_8659756219f35439f2eecb18bd255656 = "1795884158,1795954856,1796032215,1796058346",
-  `_clck` = "164110b^2^gbm^0^2444",
-  auid = "7d713238ae274948b44d8218a5834dfa",
-  `_clsk` = "e78dve^1796111761604^5^1^a.clarity.ms/collect",
-  ds_auth = "eyJ1aWQiOjEwOTczNiwic2lkIjoiMDJiNzlqMWJkYmUxYjE2OGc0IiwicnQiOiI5ZDE4ODBlN2VhMjY0MGM3YmI1ZmQxYjc1ZDliYjAxZiIsImV4cCI6MTc5NjEzMzM4MH0.A2svPcWIypFpXJSCgIqoGJKrZKxkpj2_SZKkxTcbTjk",
-  `ds-csrf-token` = "eyJpdiI6IlpaUnJZYzRQTWFoQkZOWVFySzBBQmc9PSIsInZhbHVlIjoiWGpiOEdjM3NkTVlBNUttWGZnQ0dkUTNaZzNrSGlIYnpndDhadHJsMWl1ekJ3Z0NyVXVnbGtcL3FLWnpBZ2w5SDB1NWEwV2tRQnhRQ1FZWDdhWnJLK1NBPT0iLCJtYWMiOiJhM2JkOGVkMzIxOTA0NzVkZjU5ZTViZjgzZDc3NmUyZGE1YmFjNThiZDkzNzg0ZGVhZjY3ODQ3MTcwZWRmMGU3In0=",
-  deprecated_duanshu_session = "eyJpdiI6InBaeXJKZnJzWWNXSlVPUmpiY1orYlE9PSIsInZhbHVlIjoiNUNFM1BMU3kzQmR2K1FZNWZXQ2pZZ1wvVDExSHd3NmhCRVVZNFMwaFpSUkZ4dzdDYytKNEZCUmxZWmd4R3NBREVTZDBvNGxmZ2ZsSXo4OGVJSitrcFNnPT0iLCJtYWMiOiIxYzgxNjVjNThkZjE2MTRkNzQyYTY5NGY3NjA3MjhkYzZjODg3NDA5MzM0YWJjYTI2ZGE4MTExNmFiYzU4ZGM3In0="
+  `_clck` = "164110b^2^gbo^0^2444",
+  Hm_lvt_8659756219f35439f2eecb18bd255656 = "1796176307,1796234568,1796259072,1796261692",
+  auid = "0408a0a560634fcea4cb78e4bfcaf9e8",
+  ds_auth = "eyJ1aWQiOjEwOTczNiwic2lkIjoiMDJiNzlqMWJkYmUxYjE2OGc0IiwicnQiOiI4N2IzN2M4MGQ5MzY0YTUwYTE0ZWY3NDg2ZTcwNmFmNiIsImV4cCI6MTc5NjI5MDMxOH0.rkc2Azhu2ghVYmyE09rOwhw4hjeZnN5ydd5EnBiKXp0",
+  `ds-csrf-token` = "eyJpdiI6IlRSVnZETnRRaFRlbkl1ZlhtekR6c3c9PSIsInZhbHVlIjoiSDZyNGYxSGxIT1BucEcyMUJUUFFBTThNdmRTaVU5cGp5ZUtPUnpPZnlxTDJmSlNUMTV3TVQxN1VoSWF4NFFaTkNTNnZTZXlZWVNTc0JtZk1rU2dzSEE9PSIsIm1hYyI6IjViMGJjMmU3YjhmODM5NTQ1YzA1NzVlNTM4YTYyYWVjNGM5ZjhiYzdlNTNmMGU3ZjE2ZTA4NzQ4MTdiY2ZlNGQifQ==",
+  deprecated_duanshu_session = "eyJpdiI6IjFTQ24zVXgxN2pBbnZVQkZWSzl1V0E9PSIsInZhbHVlIjoiZXd0dmlCaU1HSEdLTlh1enZpN3F5TEVEVHJpbjBpczVmMXpSY3I3UGlZRWRla2krK0l4VG1oOWJzUHBTMmhYOUk5TVRIYnpBMlQ2c1l3bDJqcXIzQVE9PSIsIm1hYyI6ImE4NGQ4ZGQ4OGI2OTg2YjE5NGU3NDY1MWU4NDZhMjFhODBkY2U5NjkyNmEwMWMwYTI5ZWRjZmIyYzhjMjMzMjUifQ==",
+  `_clsk` = "oj1zki^1796268725054^59^1^o.clarity.ms/collect"
 )
 
 headers = c(
@@ -269,8 +269,78 @@ batch_script <- htmltools::tags$script(htmltools::HTML(
   })();"
 ))
 
+# 三层递进检索（仅检索名称列）：复刻 index.html 的交互到 DT 版
+stage_style <- htmltools::tags$style(htmltools::HTML(
+  ".dataTables_wrapper .dataTables_filter{display:none!important}
+   .dataTables_wrapper .searchbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#fff;border:1px solid #e6ecf7;border-radius:12px;padding:10px 14px;margin:0 0 14px}
+   .dataTables_wrapper .searchbar .stage-info{color:#56627a;font-size:12px;margin-right:2px}
+   .dataTables_wrapper .searchbar .search{position:relative}
+   .dataTables_wrapper .searchbar input{border:1px solid #d7e0f3;border-radius:9px;padding:6px 26px 6px 10px;width:190px;font-size:13px;outline:none;background:#fbfcfe}
+   .dataTables_wrapper .searchbar input:focus{border-color:#3b6fe0;box-shadow:0 0 0 3px rgba(59,111,224,.15)}
+   .dataTables_wrapper .searchbar .clear{position:absolute;right:5px;top:50%;transform:translateY(-50%);border:none;background:transparent;color:#56627a;cursor:pointer;font-size:15px;line-height:1;padding:2px 5px;border-radius:6px;display:none}
+   .dataTables_wrapper .searchbar .search.has-value .clear{display:block}
+   .dataTables_wrapper .searchbar .clear:hover{background:#eef3ff;color:#3b6fe0}
+   @media(max-width:760px){.dataTables_wrapper .searchbar input{width:100%}.dataTables_wrapper .searchbar .search{flex:1 1 100%}}"
+))
+
+stage_script <- htmltools::tags$script(htmltools::HTML(
+  "(function(){
+    var qs=['','',''];
+    var searchFilterInstalled=false;
+    var table=null;
+    function J(){ return window.jQuery||window.$; }
+    function getTable(){
+      if(table) return table;
+      var t=document.querySelector('.dataTables_wrapper table.dataTable'), j=J();
+      if(t&&j&&j.fn.dataTable&&j.fn.dataTable.isDataTable(t)) table=j(t).DataTable();
+      return table;
+    }
+    function installFilter(){
+      var j=J(); if(!j||!j.fn.dataTable||searchFilterInstalled) return;
+      j.fn.dataTable.ext.search.push(function(settings, data, dataIndex){
+        for(var i=0;i<qs.length;i++){
+          var q=qs[i].trim().toLowerCase();
+          if(q && String(data[0]==null?'':data[0]).toLowerCase().indexOf(q)===-1) return false;
+        }
+        return true;
+      });
+      searchFilterInstalled=true;
+    }
+    function ensureSearchbar(){
+      var w=document.querySelector('.dataTables_wrapper'); if(!w||document.getElementById('oldSearchbar')) return;
+      var bar=document.createElement('div'); bar.className='searchbar'; bar.id='oldSearchbar';
+      bar.innerHTML=\"<span class='stage-info' id='stageInfo'></span>\"+
+        \"<div class='search' data-stage='1'><input id='oldSearch1' placeholder='① 第一层：搜索名称…' /><button type='button' class='clear' title='清空本层检索'>×</button></div>\"+
+        \"<div class='search' data-stage='2'><input id='oldSearch2' placeholder='② 在第一层结果中再检索…' /><button type='button' class='clear' title='清空本层检索'>×</button></div>\"+
+        \"<div class='search' data-stage='3'><input id='oldSearch3' placeholder='③ 在前两层结果中再检索…' /><button type='button' class='clear' title='清空本层检索'>×</button></div>\";
+      w.insertBefore(bar, document.getElementById('selbar')||w.firstChild);
+      ['oldSearch1','oldSearch2','oldSearch3'].forEach(function(id,i){
+        var input=document.getElementById(id), wrap=input.parentNode, clear=wrap.querySelector('.clear');
+        function update(){ qs[i]=input.value; wrap.classList.toggle('has-value', !!input.value); var dt=getTable(); if(dt) dt.draw(); else updateCounts(); }
+        input.addEventListener('input', update);
+        input.addEventListener('keydown', function(e){ if(e.key==='Escape'){ input.value=''; update(); } });
+        clear.addEventListener('click', function(){ input.value=''; update(); input.focus(); });
+      });
+      installFilter();
+      setTimeout(updateCounts, 50);
+    }
+    function updateCounts(){
+      var dt=getTable(), info=document.getElementById('stageInfo'); if(!dt||!info) return;
+      var data=dt.rows().data().toArray(), stages=[data];
+      qs.forEach(function(q){ q=q.trim().toLowerCase(); var prev=stages[stages.length-1]; stages.push(q? prev.filter(function(r){ return String(r[0]==null?'':r[0]).toLowerCase().indexOf(q)!==-1; }) : prev); });
+      var marks=['①','②','③'], parts=[];
+      for(var i=0;i<3;i++){ if(qs[i].trim()) parts.push(marks[i]+' '+stages[i+1].length); }
+      info.textContent=parts.length?parts.join(' → ')+'；':'';
+    }
+    function init(){ ensureSearchbar(); installFilter(); updateCounts(); }
+    document.addEventListener('init.dt', init);
+    document.addEventListener('draw.dt', function(){ setTimeout(updateCounts, 10); });
+    [200,500,1000,2000].forEach(function(t){ setTimeout(init, t); });
+  })();"
+))
+
 dt_old %>% 
-  htmlwidgets::appendContent(copy_style, copy_script, beautify_style, embed_script, batch_style, batch_script) %>% 
+  htmlwidgets::appendContent(copy_style, copy_script, beautify_style, embed_script, batch_style, batch_script, stage_style, stage_script) %>% 
   htmlwidgets::saveWidget("index-old.html", title = "RStata 课程与图表数据库索引") 
 
 # 读取原始 HTML 文件
@@ -346,10 +416,14 @@ main{max-width:1180px;margin:-22px auto 40px;padding:0 24px}
 .tab:hover{border-color:var(--accent)}
 .tab.active{background:var(--accent);border-color:var(--accent);color:#fff}
 .controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.search-group{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .search{position:relative}
-.search input{border:1px solid var(--line);border-radius:10px;padding:9px 14px 9px 34px;width:230px;font-size:14px;outline:none;transition:.18s;background:#fbfcfe}
+.search input{border:1px solid var(--line);border-radius:10px;padding:9px 30px 9px 34px;width:196px;font-size:13px;outline:none;transition:.18s;background:#fbfcfe}
 .search input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(59,111,224,.15)}
 .search svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);opacity:.5}
+.search .clear{position:absolute;right:7px;top:50%;transform:translateY(-50%);border:none;background:transparent;color:var(--muted);cursor:pointer;font-size:16px;line-height:1;padding:2px 5px;border-radius:6px;display:none}
+.search.has-value .clear{display:block}
+.search .clear:hover{background:#eef3ff;color:var(--accent)}
 .viewtoggle{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
 .viewtoggle button{border:none;background:#fff;padding:9px 14px;cursor:pointer;font-size:13px;color:var(--muted)}
 .viewtoggle button.active{background:var(--accent);color:#fff}
@@ -402,7 +476,7 @@ tr.selected{background:#eef3ff}
 footer{max-width:1180px;margin:0 auto;padding:24px;text-align:center;color:var(--muted);font-size:13px}
 @media(max-width:760px){
   .stats{grid-template-columns:repeat(2,1fr)}
-  .search input{width:160px} .hero h1{font-size:21px}
+  .search-group{width:100%} .search{flex:1 1 100%} .search input{width:100%} .hero h1{font-size:21px}
 }
 </style>
 </head>
@@ -421,9 +495,22 @@ footer{max-width:1180px;margin:0 auto;padding:24px;text-align:center;color:var(-
   <section class="toolbar">
     <div class="tabs" id="tabs"></div>
     <div class="controls">
-      <div class="search">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6b7686" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-        <input id="search" placeholder="搜索课程名称或链接…" />
+      <div class="search-group" id="searchGroup">
+        <div class="search" data-stage="1">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6b7686" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input id="search1" placeholder="① 第一层：搜索名称…" />
+          <button type="button" class="clear" title="清空本层检索">×</button>
+        </div>
+        <div class="search" data-stage="2">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6b7686" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input id="search2" placeholder="② 在第一层结果中再检索…" />
+          <button type="button" class="clear" title="清空本层检索">×</button>
+        </div>
+        <div class="search" data-stage="3">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6b7686" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input id="search3" placeholder="③ 在前两层结果中再检索…" />
+          <button type="button" class="clear" title="清空本层检索">×</button>
+        </div>
       </div>
       <label class="pgsize">每页
         <select id="pageSize">
@@ -480,13 +567,19 @@ function makeStat(num, lbl, cls){
   card.appendChild(el("div", "lbl", lbl));
   return card;
 }
+function matchQuery(d, q){
+  if(!q) return true;
+  return String(d["标题"]||"").toLowerCase().includes(q);
+}
 function filtered(){
-  var q=state.q.trim().toLowerCase();
-  return DATA.filter(function(d){
-    if(state.cat!=="全部" && d["类别"]!==state.cat) return false;
-    if(q && !(String(d["标题"]).toLowerCase().includes(q) || String(d["链接"]||"").toLowerCase().includes(q))) return false;
-    return true;
+  var qs=state.qs.map(function(s){ return String(s==null?"":s).trim().toLowerCase(); });
+  var stages=[DATA.filter(function(d){ return state.cat==="全部" || d["类别"]===state.cat; })];
+  qs.forEach(function(q){
+    var prev=stages[stages.length-1];
+    stages.push(prev.filter(function(d){ return matchQuery(d, q); }));
   });
+  state.stageCounts=[stages[1].length, stages[2].length, stages[3].length];
+  return stages[3];
 }
 function renderStats(){
   var c={"课程":0,"名师讲堂":0,"数据资料":0};
@@ -599,10 +692,15 @@ function renderAll(){
     renderCards(rows);
   }
   var tp=totalPages(all.length);
-  document.getElementById("resultcount").textContent="共 " + all.length + " 项，第 " + state.page + " / " + tp + " 页，本页显示 " + rows.length + " 条";
+  var parts=[];
+  if(state.qs[0] && state.qs[0].trim()) parts.push("① " + state.stageCounts[0]);
+  if(state.qs[1] && state.qs[1].trim()) parts.push("② " + state.stageCounts[1]);
+  if(state.qs[2] && state.qs[2].trim()) parts.push("③ " + state.stageCounts[2]);
+  var stageText=parts.length ? parts.join(" → ") + "；" : "";
+  document.getElementById("resultcount").textContent=stageText + "共 " + all.length + " 项，第 " + state.page + " / " + tp + " 页，本页显示 " + rows.length + " 条";
   renderPager(all.length);
 }
-var state={cat:"全部",q:"",view:"table",page:1,pageSize:20,selected:new Set()};
+var state={cat:"全部",qs:["","",""],stageCounts:[0,0,0],view:"table",page:1,pageSize:20,selected:new Set()};
 function copyText(text, btn){
   function ok(){ if(btn){ btn.classList.add("done"); var t=btn.textContent; btn.textContent="已复制 ✓"; setTimeout(function(){ btn.textContent=t; btn.classList.remove("done"); }, 1200); } }
   function fb(){ var ta=document.createElement("textarea"); ta.value=text; ta.style.position="fixed"; ta.style.top="-9999px"; document.body.appendChild(ta); ta.select(); try{ document.execCommand("copy"); ok(); }catch(e){ alert("复制失败，请手动复制"); } document.body.removeChild(ta); }
@@ -632,7 +730,15 @@ document.getElementById("copySelected").addEventListener("click", function(){
   copyText(text, this);
 });
 document.getElementById("clearSel").addEventListener("click", function(){ state.selected.clear(); syncSelUI(); renderAll(); });
-document.getElementById("search").addEventListener("input", function(e){ state.q=e.target.value; state.page=1; renderAll(); });
+["search1","search2","search3"].forEach(function(id, i){
+  var input=document.getElementById(id);
+  var wrap=input.parentNode;
+  var clear=wrap.querySelector(".clear");
+  function apply(){ state.qs[i]=input.value; wrap.classList.toggle("has-value", !!input.value); state.page=1; renderAll(); }
+  input.addEventListener("input", apply);
+  input.addEventListener("keydown", function(e){ if(e.key==="Escape"){ input.value=""; apply(); } });
+  clear.addEventListener("click", function(){ input.value=""; apply(); input.focus(); });
+});
 document.querySelectorAll(".viewtoggle button").forEach(function(b){ b.onclick=function(){
   state.view=b.dataset.view;
   state.page=1;

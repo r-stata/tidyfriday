@@ -3,11 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PDF转图片 - 正确设置DPI</title>
+    <title>PDF 导出 - PNG（指定 DPI）/ PDF / EPS / AI（保留矢量）</title>
     <!-- 引入必要资源 -->
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.4.120/pdf.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
     
     <!-- Tailwind 配置 -->
     <script>
@@ -42,7 +43,7 @@
             <div class="flex items-center space-x-2">
                 <i class="fa fa-file-pdf-o text-red-500 text-2xl"></i>
                 <h1 class="text-xl md:text-2xl font-bold bg-gradient-to-r from-primary to-pink-600 bg-clip-text text-transparent">
-                    PDF 文件转指定 DPI 的 PNG 图片
+                    PDF 导出：PNG 按 DPI 栅格化 / PDF·EPS·AI 保留矢量
                 </h1>
             </div>
         </div>
@@ -114,6 +115,18 @@
                             >
                             <span id="dpi-value" class="ml-3 min-w-[60px] text-center font-medium text-primary">400</span>
                         </div>
+                        <p id="dpi-hint" class="mt-1 text-xs text-gray-500">PNG 按此 DPI 栅格化；矢量格式保留原始内容。</p>
+                    </div>
+                    
+                    <!-- 导出格式 -->
+                    <div class="mb-6">
+                        <label for="format-setting" class="block text-sm font-medium text-gray-700 mb-2">导出格式</label>
+                        <select id="format-setting" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary">
+                            <option value="png">PNG 图片（按 DPI 栅格化，含 DPI 元数据）</option>
+                            <option value="pdf">PDF 文档（保留原始矢量页面）</option>
+                            <option value="eps">EPS 矢量图（Ghostscript 转换）</option>
+                            <option value="ai">AI 文档（Illustrator 可打开的矢量 PostScript）</option>
+                        </select>
                     </div>
                     
                     <!-- 转换按钮 -->
@@ -135,7 +148,7 @@
                     <br>
 
                     <div class="mb-6">
-                        <p class="text-xl font-medium text-primary text-center mb-1" id="progress-text">欢迎关注微信公众号 RStata!</p>
+                        <p class="text-xl font-medium text-primary text-center mb-1">欢迎关注微信公众号 RStata!</p>
                         
                         <img src="https://mdniceczx.oss-cn-beijing.aliyuncs.com/%E6%89%AB%E7%A0%81_%E6%90%9C%E7%B4%A2%E8%81%94%E5%90%88%E4%BC%A0%E6%92%AD%E6%A0%B7%E5%BC%8F-%E6%A0%87%E5%87%86%E8%89%B2%E7%89%88.png">
                     </div>
@@ -162,7 +175,7 @@
                     <div id="download-options" class="hidden">
                         <div class="flex flex-wrap gap-3 justify-between items-center">
                             <div class="text-sm text-gray-600">
-                                共 <span id="page-count">0</span> 页 | 尺寸: <span id="image-dimensions">-</span> | DPI: <span id="image-dpi">-</span>
+                                共 <span id="page-count">0</span> 页 | 尺寸: <span id="image-dimensions">-</span> | DPI: <span id="image-dpi">-</span> | 格式: <span id="image-format">-</span>
                             </div>
                             <div class="flex gap-3">
                                 <button id="download-all" class="bg-secondary hover:bg-secondary/90 text-white px-4 py-2 rounded-lg transition-all flex items-center">
@@ -188,8 +201,11 @@
     <script>
         // 全局变量
         let pdfDoc = null;
+        let pdfBytes = null;
         let convertedImages = [];
         let currentPage = 0;
+        let sourceBase = 'document';
+        let ghostscriptPromise = null;
         
         // DOM元素
         const dropArea = document.getElementById('drop-area');
@@ -199,6 +215,8 @@
         const removeFile = document.getElementById('remove-file');
         const dpiSetting = document.getElementById('dpi-setting');
         const dpiValue = document.getElementById('dpi-value');
+        const dpiHint = document.getElementById('dpi-hint');
+        const formatSetting = document.getElementById('format-setting');
         const convertBtn = document.getElementById('convert-btn');
         const progressContainer = document.getElementById('progress-container');
         const progressText = document.getElementById('progress-text');
@@ -208,6 +226,7 @@
         const pageCount = document.getElementById('page-count');
         const imageDimensions = document.getElementById('image-dimensions');
         const imageDpi = document.getElementById('image-dpi');
+        const imageFormat = document.getElementById('image-format');
         const downloadAll = document.getElementById('download-all');
         const downloadCurrent = document.getElementById('download-current');
         const errorAlert = document.getElementById('error-alert');
@@ -216,10 +235,12 @@
         
         // 初始化PDF.js
         pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.4.120/pdf.worker.min.js';
+        updateDpiHint();
         
         // 事件监听
         closeError.addEventListener('click', () => errorAlert.classList.add('hidden'));
         dpiSetting.addEventListener('input', () => dpiValue.textContent = dpiSetting.value);
+        formatSetting.addEventListener('change', updateDpiHint);
         pdfUpload.addEventListener('change', handleFileSelect);
         removeFile.addEventListener('click', clearFileSelection);
         convertBtn.addEventListener('click', convertPdfToImages);
@@ -242,30 +263,35 @@
             
             if (e.dataTransfer.files.length) {
                 pdfUpload.files = e.dataTransfer.files;
-                handleFileSelect(e);
+                handleFileSelect();
             }
         });
         
         dropArea.addEventListener('click', () => !pdfUpload.files.length && pdfUpload.click());
         
         // 处理文件选择
-        function handleFileSelect(e) {
-            const file = e.target.files[0];
+        function handleFileSelect() {
+            const file = pdfUpload.files[0];
             if (!file) return;
             
-            if (file.type !== 'application/pdf') {
+            if (file.type !== 'application/pdf' && !/\.pdf$/i.test(file.name)) {
                 showError('请上传PDF格式的文件');
                 pdfUpload.value = '';
                 return;
             }
             
+            sourceBase = file.name.replace(/\.pdf$/i, '').replace(/[\\/:*?"<>|]/g, '_') || 'document';
             fileName.textContent = file.name;
             fileInfo.classList.remove('hidden');
+            clearPreview();
             
             const fileReader = new FileReader();
             fileReader.onload = function() {
                 try {
-                    const typedArray = new Uint8Array(this.result);
+                    // PDF.js 会把传入的 ArrayBuffer 转移给 worker，需保留独立副本给矢量导出
+                    const buffer = this.result;
+                    pdfBytes = buffer.slice(0);
+                    const typedArray = new Uint8Array(buffer);
                     pdfjsLib.getDocument(typedArray).promise.then(pdf => {
                         pdfDoc = pdf;
                         pageCount.textContent = pdf.numPages;
@@ -286,7 +312,18 @@
             pdfUpload.value = '';
             fileInfo.classList.add('hidden');
             pdfDoc = null;
+            pdfBytes = null;
+            sourceBase = 'document';
             clearPreview();
+        }
+        
+        // 根据格式更新 DPI 说明
+        function updateDpiHint() {
+            if (formatSetting.value === 'png') {
+                dpiHint.textContent = 'PNG 按此 DPI 栅格化，并写入 DPI 元数据。';
+            } else {
+                dpiHint.textContent = '矢量格式保留原始内容；DPI 只用于页面预览及矢量转换中的位图效果。';
+            }
         }
         
         // 显示错误
@@ -296,8 +333,11 @@
             setTimeout(() => errorAlert.classList.add('hidden'), 5000);
         }
         
-        // 清除预览
+        // 清除预览并释放对象 URL
         function clearPreview() {
+            convertedImages.forEach(image => {
+                if (image.previewUrl) URL.revokeObjectURL(image.previewUrl);
+            });
             previewContainer.innerHTML = `
                 <div class="text-center text-gray-500 py-12">
                     <i class="fa fa-file-image-o text-5xl mb-4 opacity-30"></i>
@@ -306,172 +346,249 @@
                 </div>
             `;
             downloadOptions.classList.add('hidden');
+            imageFormat.textContent = '-';
             convertedImages = [];
             currentPage = 0;
         }
         
-        // 转换PDF到图片
-        function convertPdfToImages() {
-            if (!pdfDoc) return;
+        // 转换PDF到指定格式
+        async function convertPdfToImages() {
+            if (!pdfDoc) {
+                showError('请先选择 PDF 文件');
+                return;
+            }
             
-            convertedImages = [];
-            currentPage = 0;
-            previewContainer.innerHTML = '';
-            downloadOptions.classList.add('hidden');
-            
+            clearPreview();
             progressContainer.classList.remove('hidden');
             progressBar.style.width = '0%';
             progressText.textContent = '准备转换...';
             convertBtn.disabled = true;
             
-            const dpi = parseInt(dpiSetting.value);
+            const dpi = parseInt(dpiSetting.value, 10);
+            const format = formatSetting.value;
             const numPages = pdfDoc.numPages;
             
-            // 处理每一页
-            (function processPage(pageNum) {
-                if (pageNum > numPages) {
-                    progressBar.style.width = '100%';
-                    progressText.textContent = '转换完成!';
-                    displayPreview(0);
-                    downloadOptions.classList.remove('hidden');
-                    convertBtn.disabled = false;
-                    return;
-                }
-                
-                // 更新进度
-                const progress = Math.round(((pageNum - 1) / numPages) * 100);
-                progressBar.style.width = `${progress}%`;
-                progressText.textContent = `正在转换第 ${pageNum} 页 / 共 ${numPages} 页`;
-                
-                pdfDoc.getPage(pageNum).then(page => {
-                    // 计算缩放比例以达到目标DPI
-                    const scale = dpi / 72;
-                    const viewport = page.getViewport({ scale });
+            try {
+                for (let pageNum = 1; pageNum <= numPages; pageNum++) {
+                    const progress = Math.round(((pageNum - 1) / numPages) * 100);
+                    progressBar.style.width = `${progress}%`;
+                    progressText.textContent = `正在转换第 ${pageNum} 页 / 共 ${numPages} 页`;
+                    
+                    const page = await pdfDoc.getPage(pageNum);
+                    const viewport = page.getViewport({ scale: dpi / 72 });
                     
                     const canvas = document.createElement('canvas');
-                    const context = canvas.getContext('2d');
-                    canvas.width = viewport.width;
-                    canvas.height = viewport.height;
+                    canvas.width = Math.round(viewport.width);
+                    canvas.height = Math.round(viewport.height);
+                    const context = canvas.getContext('2d', { alpha: false });
+                    context.fillStyle = '#ffffff';
+                    context.fillRect(0, 0, canvas.width, canvas.height);
+                    await page.render({ canvasContext: context, viewport }).promise;
                     
-                    const renderContext = {
-                        canvasContext: context,
-                        viewport: viewport
-                    };
+                    // PNG 预览始终保留，便于非图片格式也能在页面中查看
+                    const pngBlob = await canvasToBlob(canvas, 'image/png');
+                    const pngWithDpi = addDpiToPng(await pngBlob.arrayBuffer(), dpi);
+                    const previewBlob = new Blob([pngWithDpi], { type: 'image/png' });
                     
-                    page.render(renderContext).promise.then(() => {
-                        // 将Canvas数据转换为包含正确DPI元数据的PNG
-                        canvas.toBlob(blob => {
-                            blob.arrayBuffer().then(buffer => {
-                                // 处理PNG并添加DPI元数据
-                                const pngWithDpi = addDpiToPng(buffer, dpi);
-                                const blobWithDpi = new Blob([pngWithDpi], { type: 'image/png' });
-                                const dataUrl = URL.createObjectURL(blobWithDpi);
-                                
-                                convertedImages.push({
-                                    dataUrl: dataUrl,
-                                    blob: blobWithDpi,
-                                    width: canvas.width,
-                                    height: canvas.height,
-                                    dpi: dpi,
-                                    pageNum: pageNum
-                                });
-                                
-                                processPage(pageNum + 1);
-                            });
-                        }, 'image/png');
-                    }).catch(error => {
-                        console.error('渲染页面失败:', error);
-                        showError(`转换第 ${pageNum} 页失败`);
-                        convertBtn.disabled = false;
+                    // PNG 直接导出；矢量格式稍后从原始 PDF 生成
+                    const exportBlob = format === 'png' ? previewBlob : null;
+                    
+                    convertedImages.push({
+                        previewUrl: URL.createObjectURL(previewBlob),
+                        blob: exportBlob,
+                        extension: format,
+                        width: canvas.width,
+                        height: canvas.height,
+                        dpi: dpi,
+                        dpiLabel: format === 'png' ? String(dpi) : `${dpi}（预览）`,
+                        pageNum: pageNum
                     });
-                }).catch(error => {
-                    console.error('获取页面失败:', error);
-                    showError(`获取第 ${pageNum} 页失败`);
-                    convertBtn.disabled = false;
-                });
-            })(1);
+                    
+                    // 让浏览器有机会刷新进度条
+                    await new Promise(resolve => setTimeout(resolve, 0));
+                }
+                
+                if (format !== 'png') {
+                    progressText.textContent = '正在生成矢量文件...';
+                    const vectorBlobs = await buildVectorExports(format, dpi);
+                    if (vectorBlobs.length !== convertedImages.length) {
+                        throw new Error(`矢量输出页数不符：期望 ${convertedImages.length}，实际 ${vectorBlobs.length}`);
+                    }
+                    convertedImages.forEach((image, index) => {
+                        image.blob = vectorBlobs[index];
+                    });
+                }
+                
+                progressBar.style.width = '100%';
+                progressText.textContent = '转换完成!';
+                imageFormat.textContent = format === 'png' ? 'PNG' : `${format.toUpperCase()}（矢量）`;
+                displayPreview(0);
+                downloadOptions.classList.remove('hidden');
+            } catch (error) {
+                console.error('转换失败:', error);
+                showError(`转换失败：${error.message || '请重试'}`);
+            } finally {
+                convertBtn.disabled = false;
+            }
         }
         
-        // 向PNG添加DPI元数据（关键功能）
+        // canvas 转 Blob
+        function canvasToBlob(canvas, type, quality) {
+            return new Promise((resolve, reject) => {
+                canvas.toBlob(blob => {
+                    if (blob) resolve(blob);
+                    else reject(new Error('图片编码失败'));
+                }, type, quality);
+            });
+        }
+        
+        // 生成保留矢量的 PDF/EPS/AI 文件（每页一个）
+        async function buildVectorExports(format, dpi) {
+            if (!pdfBytes) throw new Error('原始 PDF 数据不可用，请重新选择文件');
+            const numPages = pdfDoc.numPages;
+            
+            if (format === 'pdf') {
+                if (!window.PDFLib) throw new Error('PDF 矢量库加载失败，请检查网络');
+                const blobs = [];
+                for (let pageNum = 1; pageNum <= numPages; pageNum++) {
+                    const source = await PDFLib.PDFDocument.load(new Uint8Array(pdfBytes).slice());
+                    const output = await PDFLib.PDFDocument.create();
+                    const [page] = await output.copyPages(source, [pageNum - 1]);
+                    output.addPage(page);
+                    const bytes = await output.save();
+                    blobs.push(new Blob([bytes], { type: 'application/pdf' }));
+                }
+                return blobs;
+            }
+            
+            progressText.textContent = '正在加载矢量转换引擎（首次约 17MB）...';
+            const gs = await loadGhostscript();
+            const ext = format === 'ai' ? 'ai' : 'eps';
+            const device = format === 'ai' ? 'ps2write' : 'eps2write';
+            const outputs = Array.from({ length: numPages }, (_, i) => `/out/page-${i + 1}.${ext}`);
+            
+            const result = await gs.exec([
+                '-dSAFER', '-dBATCH', '-dNOPAUSE',
+                '-sDEVICE=' + device,
+                '-r' + dpi,
+                '-sOutputFile=/out/page-%d.' + ext,
+                '/input.pdf'
+            ], {
+                files: [{ name: '/input.pdf', data: new Uint8Array(pdfBytes).slice() }],
+                dirs: ['/out'],
+                outputs
+            });
+            
+            if (result.exitCode !== 0) {
+                throw new Error(`矢量转换失败：${(result.stderr || '').slice(-300)}`);
+            }
+            
+            const byName = new Map(result.files.map(file => [file.name, file.data]));
+            return outputs.map(name => {
+                let data = byName.get(name);
+                if (!data) throw new Error(`缺少输出文件：${name}`);
+                if (format === 'ai') data = addAiHeader(data);
+                const mime = format === 'ai'
+                    ? 'application/vnd.adobe.illustrator'
+                    : 'application/postscript';
+                return new Blob([data], { type: mime });
+            });
+        }
+        
+        // 懒加载 Ghostscript WASM，转换矢量 EPS/AI 时使用
+        async function loadGhostscript() {
+            if (!ghostscriptPromise) {
+                ghostscriptPromise = import('https://cdn.jsdelivr.net/npm/@wasm-zoo/ghostscript@0.7.2/index.mjs')
+                    .then(module => module.load());
+            }
+            return ghostscriptPromise;
+        }
+        
+        // 为 PostScript 增加 AI 标识，便于 Illustrator 识别
+        function addAiHeader(data) {
+            const bytes = new Uint8Array(data);
+            const head = new TextDecoder().decode(bytes.subarray(0, Math.min(bytes.length, 4096)));
+            if (head.includes('%%AI8_CreatorVersion')) return bytes;
+            const lineEnd = head.indexOf('\n', head.indexOf('%!PS-Adobe'));
+            if (lineEnd < 0) return bytes;
+            const marker = new TextEncoder().encode('%%AI8_CreatorVersion: 24.0\n');
+            return concatBytes(bytes.subarray(0, lineEnd + 1), marker, bytes.subarray(lineEnd + 1));
+        }
+        
+        // 拼接字节数组
+        function concatBytes(...arrays) {
+            const total = arrays.reduce((sum, arr) => sum + arr.length, 0);
+            const result = new Uint8Array(total);
+            let offset = 0;
+            arrays.forEach(arr => {
+                result.set(arr, offset);
+                offset += arr.length;
+            });
+            return result;
+        }
+        
+        // 向PNG添加/替换pHYs块以写入DPI元数据
         function addDpiToPng(pngBuffer, dpi) {
-            // PNG格式基础知识：
-            // PNG文件由签名和一系列数据块组成
-            // 我们需要添加pHYs数据块来存储分辨率信息
-            
             const uint8Array = new Uint8Array(pngBuffer);
-            
-            // PNG文件签名（8字节）
             const pngSignature = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A];
             
-            // 检查是否为有效的PNG文件
             for (let i = 0; i < 8; i++) {
                 if (uint8Array[i] !== pngSignature[i]) {
-                    console.error('不是有效的PNG文件');
-                    return pngBuffer;
+                    throw new Error('PNG 数据无效');
                 }
             }
             
-            // 计算像素/米 (DPI * 0.0254米/英寸 = 米/英寸，1 / 米/英寸 = 英寸/米，像素/英寸 * 英寸/米 = 像素/米)
-            // 简化公式：像素/米 = DPI * 39.3701 (因为1英寸 = 0.0254米，1 / 0.0254 ≈ 39.3701)
-            const pixelsPerMeter = Math.round(dpi * 39.3701);
-            
-            // 创建pHYs数据块 (物理像素尺寸信息)
-            // 数据块结构: 宽度(4字节) + 高度(4字节) + 单位(1字节, 1=米)
+            const pixelsPerMeter = Math.round(dpi / 0.0254);
             const physData = new Uint8Array(9);
+            writeUint32Be(physData, 0, pixelsPerMeter);
+            writeUint32Be(physData, 4, pixelsPerMeter);
+            physData[8] = 1; // 单位：米
             
-            // 宽度方向像素/米 (4字节，大端序)
-            physData[0] = (pixelsPerMeter >> 24) & 0xFF;
-            physData[1] = (pixelsPerMeter >> 16) & 0xFF;
-            physData[2] = (pixelsPerMeter >> 8) & 0xFF;
-            physData[3] = pixelsPerMeter & 0xFF;
+            const parts = [uint8Array.subarray(0, 8)];
+            let offset = 8;
+            let inserted = false;
             
-            // 高度方向像素/米 (4字节，大端序)
-            physData[4] = (pixelsPerMeter >> 24) & 0xFF;
-            physData[5] = (pixelsPerMeter >> 16) & 0xFF;
-            physData[6] = (pixelsPerMeter >> 8) & 0xFF;
-            physData[7] = pixelsPerMeter & 0xFF;
+            while (offset + 12 <= uint8Array.length) {
+                const length = readUint32Be(uint8Array, offset);
+                const type = String.fromCharCode(...uint8Array.subarray(offset + 4, offset + 8));
+                const chunkEnd = offset + 12 + length;
+                
+                if (type !== 'pHYs') {
+                    parts.push(uint8Array.subarray(offset, chunkEnd));
+                    if (type === 'IHDR' && !inserted) {
+                        parts.push(createPngChunk('pHYs', physData));
+                        inserted = true;
+                    }
+                }
+                offset = chunkEnd;
+                if (type === 'IEND') break;
+            }
+            parts.push(uint8Array.subarray(offset));
             
-            // 单位：1表示米
-            physData[8] = 1;
-            
-            // 创建数据块：长度 + 类型 + 数据 + CRC
-            const type = new TextEncoder().encode('pHYs'); // 物理尺寸数据块
-            const crc = calculateCrc([...type, ...physData]);
-            
-            // 数据块长度 (4字节，大端序)
-            const length = new Uint8Array(4);
-            length[0] = (physData.length >> 24) & 0xFF;
-            length[1] = (physData.length >> 16) & 0xFF;
-            length[2] = (physData.length >> 8) & 0xFF;
-            length[3] = physData.length & 0xFF;
-            
-            // CRC (4字节，大端序)
-            const crcBytes = new Uint8Array(4);
-            crcBytes[0] = (crc >> 24) & 0xFF;
-            crcBytes[1] = (crc >> 16) & 0xFF;
-            crcBytes[2] = (crc >> 8) & 0xFF;
-            crcBytes[3] = crc & 0xFF;
-            
-            // 组合pHYs数据块
-            const physChunk = new Uint8Array([
-                ...length,
-                ...type,
-                ...physData,
-                ...crcBytes
-            ]);
-            
-            // 在IHDR数据块之后插入pHYs数据块
-            // 寻找IHDR数据块的结束位置 (签名8字节 + IHDR块13字节数据 + 4字节长度 + 4字节类型 + 4字节CRC = 33字节)
-            const ihdrEnd = 8 + 4 + 4 + 13 + 4; // PNG签名(8) + 长度(4) + 类型(4) + 数据(13) + CRC(4)
-            
-            // 构建新的PNG数据：签名 + IHDR块 + pHYs块 + 剩余数据
-            const newPng = new Uint8Array([
-                ...uint8Array.subarray(0, ihdrEnd),
-                ...physChunk,
-                ...uint8Array.subarray(ihdrEnd)
-            ]);
-            
-            return newPng.buffer;
+            return concatBytes(...parts);
+        }
+        
+        function createPngChunk(type, data) {
+            const encoder = new TextEncoder();
+            const typeBytes = encoder.encode(type);
+            const chunk = new Uint8Array(12 + data.length);
+            writeUint32Be(chunk, 0, data.length);
+            chunk.set(typeBytes, 4);
+            chunk.set(data, 8);
+            writeUint32Be(chunk, 8 + data.length, calculateCrc([...typeBytes, ...data]));
+            return chunk;
+        }
+        
+        function readUint32Be(bytes, offset) {
+            return ((bytes[offset] << 24) | (bytes[offset + 1] << 16) |
+                    (bytes[offset + 2] << 8) | bytes[offset + 3]) >>> 0;
+        }
+        
+        function writeUint32Be(bytes, offset, value) {
+            bytes[offset] = (value >>> 24) & 0xFF;
+            bytes[offset + 1] = (value >>> 16) & 0xFF;
+            bytes[offset + 2] = (value >>> 8) & 0xFF;
+            bytes[offset + 3] = value & 0xFF;
         }
         
         // 计算CRC校验值（用于PNG数据块）
@@ -526,8 +643,8 @@
             currentPage = pageIndex;
             const imageData = convertedImages[pageIndex];
             
-            imageDimensions.textContent = `${imageData.width} × ${imageData.height} 像素`;
-            imageDpi.textContent = imageData.dpi;
+            imageDimensions.textContent = `${imageData.width} × ${imageData.height} 像素（预览）`;
+            imageDpi.textContent = imageData.dpiLabel || String(imageData.dpi);
             
             previewContainer.innerHTML = `
                 <div class="flex flex-col items-center">
@@ -545,7 +662,7 @@
                         </div>
                     </div>
                     <div class="preview-image-container bg-white p-4 rounded-lg shadow-sm max-w-full">
-                        <img src="${imageData.dataUrl}" alt="PDF第 ${pageIndex + 1} 页预览" class="max-w-full h-auto">
+                        <img src="${imageData.previewUrl}" alt="PDF第 ${pageIndex + 1} 页预览" class="max-w-full h-auto">
                     </div>
                 </div>
             `;
@@ -557,34 +674,35 @@
             });
         }
         
+        // 生成下载文件名
+        function buildFileName(image) {
+            return `${sourceBase}-page-${image.pageNum}.${image.extension}`;
+        }
+        
+        // 保存单个 Blob
+        function saveBlob(blob, filename) {
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }
+        
         // 下载当前页
         function downloadCurrentImage() {
             if (convertedImages.length && currentPage < convertedImages.length) {
                 const imageData = convertedImages[currentPage];
-                const url = URL.createObjectURL(imageData.blob);
-                const a = document.createElement('a');
-                a.href = url;
-                a.download = `page-${imageData.pageNum}.png`;
-                document.body.appendChild(a);
-                a.click();
-                document.body.removeChild(a);
-                URL.revokeObjectURL(url);
+                saveBlob(imageData.blob, buildFileName(imageData));
             }
         }
         
         // 下载所有页
         function downloadAllImages() {
             convertedImages.forEach((image, index) => {
-                setTimeout(() => {
-                    const url = URL.createObjectURL(image.blob);
-                    const a = document.createElement('a');
-                    a.href = url;
-                    a.download = `page-${image.pageNum}.png`;
-                    document.body.appendChild(a);
-                    a.click();
-                    document.body.removeChild(a);
-                    URL.revokeObjectURL(url);
-                }, index * 500);
+                setTimeout(() => saveBlob(image.blob, buildFileName(image)), index * 500);
             });
         }
     </script>

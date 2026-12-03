@@ -33,10 +33,14 @@ main{max-width:1180px;margin:-22px auto 40px;padding:0 24px}
 .tab:hover{border-color:var(--accent)}
 .tab.active{background:var(--accent);border-color:var(--accent);color:#fff}
 .controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.search-group{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .search{position:relative}
-.search input{border:1px solid var(--line);border-radius:10px;padding:9px 14px 9px 34px;width:230px;font-size:14px;outline:none;transition:.18s;background:#fbfcfe}
+.search input{border:1px solid var(--line);border-radius:10px;padding:9px 30px 9px 34px;width:196px;font-size:13px;outline:none;transition:.18s;background:#fbfcfe}
 .search input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(59,111,224,.15)}
 .search svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);opacity:.5}
+.search .clear{position:absolute;right:7px;top:50%;transform:translateY(-50%);border:none;background:transparent;color:var(--muted);cursor:pointer;font-size:16px;line-height:1;padding:2px 5px;border-radius:6px;display:none}
+.search.has-value .clear{display:block}
+.search .clear:hover{background:#eef3ff;color:var(--accent)}
 .viewtoggle{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
 .viewtoggle button{border:none;background:#fff;padding:9px 14px;cursor:pointer;font-size:13px;color:var(--muted)}
 .viewtoggle button.active{background:var(--accent);color:#fff}
@@ -89,7 +93,7 @@ tr.selected{background:#eef3ff}
 footer{max-width:1180px;margin:0 auto;padding:24px;text-align:center;color:var(--muted);font-size:13px}
 @media(max-width:760px){
   .stats{grid-template-columns:repeat(2,1fr)}
-  .search input{width:160px} .hero h1{font-size:21px}
+  .search-group{width:100%} .search{flex:1 1 100%} .search input{width:100%} .hero h1{font-size:21px}
 }
 </style>
 </head>
@@ -108,9 +112,22 @@ footer{max-width:1180px;margin:0 auto;padding:24px;text-align:center;color:var(-
   <section class="toolbar">
     <div class="tabs" id="tabs"></div>
     <div class="controls">
-      <div class="search">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6b7686" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-        <input id="search" placeholder="搜索课程名称或链接…" />
+      <div class="search-group" id="searchGroup">
+        <div class="search" data-stage="1">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6b7686" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input id="search1" placeholder="① 第一层：搜索名称…" />
+          <button type="button" class="clear" title="清空本层检索">×</button>
+        </div>
+        <div class="search" data-stage="2">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6b7686" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input id="search2" placeholder="② 在第一层结果中再检索…" />
+          <button type="button" class="clear" title="清空本层检索">×</button>
+        </div>
+        <div class="search" data-stage="3">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6b7686" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input id="search3" placeholder="③ 在前两层结果中再检索…" />
+          <button type="button" class="clear" title="清空本层检索">×</button>
+        </div>
       </div>
       <label class="pgsize">每页
         <select id="pageSize">
@@ -167,13 +184,19 @@ function makeStat(num, lbl, cls){
   card.appendChild(el("div", "lbl", lbl));
   return card;
 }
+function matchQuery(d, q){
+  if(!q) return true;
+  return String(d["标题"]||"").toLowerCase().includes(q);
+}
 function filtered(){
-  var q=state.q.trim().toLowerCase();
-  return DATA.filter(function(d){
-    if(state.cat!=="全部" && d["类别"]!==state.cat) return false;
-    if(q && !(String(d["标题"]).toLowerCase().includes(q) || String(d["链接"]||"").toLowerCase().includes(q))) return false;
-    return true;
+  var qs=state.qs.map(function(s){ return String(s==null?"":s).trim().toLowerCase(); });
+  var stages=[DATA.filter(function(d){ return state.cat==="全部" || d["类别"]===state.cat; })];
+  qs.forEach(function(q){
+    var prev=stages[stages.length-1];
+    stages.push(prev.filter(function(d){ return matchQuery(d, q); }));
   });
+  state.stageCounts=[stages[1].length, stages[2].length, stages[3].length];
+  return stages[3];
 }
 function renderStats(){
   var c={"课程":0,"名师讲堂":0,"数据资料":0};
@@ -286,10 +309,15 @@ function renderAll(){
     renderCards(rows);
   }
   var tp=totalPages(all.length);
-  document.getElementById("resultcount").textContent="共 " + all.length + " 项，第 " + state.page + " / " + tp + " 页，本页显示 " + rows.length + " 条";
+  var parts=[];
+  if(state.qs[0] && state.qs[0].trim()) parts.push("① " + state.stageCounts[0]);
+  if(state.qs[1] && state.qs[1].trim()) parts.push("② " + state.stageCounts[1]);
+  if(state.qs[2] && state.qs[2].trim()) parts.push("③ " + state.stageCounts[2]);
+  var stageText=parts.length ? parts.join(" → ") + "；" : "";
+  document.getElementById("resultcount").textContent=stageText + "共 " + all.length + " 项，第 " + state.page + " / " + tp + " 页，本页显示 " + rows.length + " 条";
   renderPager(all.length);
 }
-var state={cat:"全部",q:"",view:"table",page:1,pageSize:20,selected:new Set()};
+var state={cat:"全部",qs:["","",""],stageCounts:[0,0,0],view:"table",page:1,pageSize:20,selected:new Set()};
 function copyText(text, btn){
   function ok(){ if(btn){ btn.classList.add("done"); var t=btn.textContent; btn.textContent="已复制 ✓"; setTimeout(function(){ btn.textContent=t; btn.classList.remove("done"); }, 1200); } }
   function fb(){ var ta=document.createElement("textarea"); ta.value=text; ta.style.position="fixed"; ta.style.top="-9999px"; document.body.appendChild(ta); ta.select(); try{ document.execCommand("copy"); ok(); }catch(e){ alert("复制失败，请手动复制"); } document.body.removeChild(ta); }
@@ -319,7 +347,15 @@ document.getElementById("copySelected").addEventListener("click", function(){
   copyText(text, this);
 });
 document.getElementById("clearSel").addEventListener("click", function(){ state.selected.clear(); syncSelUI(); renderAll(); });
-document.getElementById("search").addEventListener("input", function(e){ state.q=e.target.value; state.page=1; renderAll(); });
+["search1","search2","search3"].forEach(function(id, i){
+  var input=document.getElementById(id);
+  var wrap=input.parentNode;
+  var clear=wrap.querySelector(".clear");
+  function apply(){ state.qs[i]=input.value; wrap.classList.toggle("has-value", !!input.value); state.page=1; renderAll(); }
+  input.addEventListener("input", apply);
+  input.addEventListener("keydown", function(e){ if(e.key==="Escape"){ input.value=""; apply(); } });
+  clear.addEventListener("click", function(){ input.value=""; apply(); input.focus(); });
+});
 document.querySelectorAll(".viewtoggle button").forEach(function(b){ b.onclick=function(){
   state.view=b.dataset.view;
   state.page=1;
