@@ -6,13 +6,16 @@ cookies = c(
   MEIQIA_TRACK_ID = "3LPh7u9nLBszqvB5ksWJSNZQAAd",
   MEIQIA_VISIT_ID = "3LPh7q2sNqwKf5XHJbw5dS5RoXc",
   Hm_lvt_64c33900b1f45b302e16a732efb245b6 = "1793366917,1793383808,1794643427,1794736021",
-  `_clck` = "164110b^2^gbo^0^2444",
-  Hm_lvt_8659756219f35439f2eecb18bd255656 = "1796176307,1796234568,1796259072,1796261692",
-  auid = "0408a0a560634fcea4cb78e4bfcaf9e8",
-  ds_auth = "eyJ1aWQiOjEwOTczNiwic2lkIjoiMDJiNzlqMWJkYmUxYjE2OGc0IiwicnQiOiI4N2IzN2M4MGQ5MzY0YTUwYTE0ZWY3NDg2ZTcwNmFmNiIsImV4cCI6MTc5NjI5MDMxOH0.rkc2Azhu2ghVYmyE09rOwhw4hjeZnN5ydd5EnBiKXp0",
-  `ds-csrf-token` = "eyJpdiI6IlRSVnZETnRRaFRlbkl1ZlhtekR6c3c9PSIsInZhbHVlIjoiSDZyNGYxSGxIT1BucEcyMUJUUFFBTThNdmRTaVU5cGp5ZUtPUnpPZnlxTDJmSlNUMTV3TVQxN1VoSWF4NFFaTkNTNnZTZXlZWVNTc0JtZk1rU2dzSEE9PSIsIm1hYyI6IjViMGJjMmU3YjhmODM5NTQ1YzA1NzVlNTM4YTYyYWVjNGM5ZjhiYzdlNTNmMGU3ZjE2ZTA4NzQ4MTdiY2ZlNGQifQ==",
-  deprecated_duanshu_session = "eyJpdiI6IjFTQ24zVXgxN2pBbnZVQkZWSzl1V0E9PSIsInZhbHVlIjoiZXd0dmlCaU1HSEdLTlh1enZpN3F5TEVEVHJpbjBpczVmMXpSY3I3UGlZRWRla2krK0l4VG1oOWJzUHBTMmhYOUk5TVRIYnpBMlQ2c1l3bDJqcXIzQVE9PSIsIm1hYyI6ImE4NGQ4ZGQ4OGI2OTg2YjE5NGU3NDY1MWU4NDZhMjFhODBkY2U5NjkyNmEwMWMwYTI5ZWRjZmIyYzhjMjMzMjUifQ==",
-  `_clsk` = "oj1zki^1796268725054^59^1^o.clarity.ms/collect"
+  auid = "447bc0dc520a47df89da285322f0f6d9",
+  Hm_lvt_8659756219f35439f2eecb18bd255656 = "1796234568,1796259072,1796261692,1796321162",
+  Hm_lpvt_8659756219f35439f2eecb18bd255656 = "1796321162",
+  HMACCOUNT = "F799D9102E45B06F",
+  `_clck` = "164110b^2^gbp^0^2444",
+  user_info = '{"id":109736,"name":"182****3720","source":"mobile","shop":{"id":"02b79j1bdbe1b168g4","version":"advanced2019","admin":1,"account_id":"4469b866d2b74021a47a4fcc46e79564","permission":[],"applet_version":"basic","is_promotion":0,"announce":0,"sms_status":"enough","is_obs":0,"is_online_live":0,"is_applet_refund":0,"is_version_expire":false}}',
+  `_clsk` = "1g5qxol^1796377486515^3^1^o.clarity.ms/collect",
+  ds_auth = "eyJ1aWQiOjEwOTczNiwic2lkIjoiMDJiNzlqMWJkYmUxYjE2OGc0IiwicnQiOiIxYmFlOGRkNDZmNTM0YTdmYmFiMDE5YTA4MGU1MDJiYSIsImV4cCI6MTc5NjM5OTEwMn0.q20QPMXNTG1r_pouqVsVygsG0N_EGHKq0Xr_fkG0NEs",
+  `ds-csrf-token` = "eyJpdiI6InE4RWRZRklqVG9abDFNSFZrMmtRQ3c9PSIsInZhbHVlIjoiZXRHSzZjRlpzYkhMMkNLa3pnNTQ1Q0N0ZGV4N0VoM0ZBM0lmSDlNcGFBV0lrRDJLZTAxYlc4enFmTjB2eDJscms0dmJcL0s0eGNuU3FGVkhzNlFkMGNBPT0iLCJtYWMiOiIxODhjMGZiYjZmODczZTFjYmU1ZWRiZGU5ZWQ1ZTlmMjk3MTM2ODRjOGUzYmE3NTdlYjEzMDAyYTA2NzM1OTY4In0=",
+  deprecated_duanshu_session = "eyJpdiI6IkxtV2JURlN3NXY5SXJKcUhZcWZmWXc9PSIsInZhbHVlIjoibVZtUHhqWW50UHhQVmN6ZlNjYWNvdk0yXC8rSTg0ZW1sV0tcL016b3FwcTI5S2R4dHJtdzhpYzEyZ3pDWmlcL0sra0cxS0NWRnQrVjFDMHdJUjNPSHFaZWc9PSIsIm1hYyI6IjFiMTNlZTBkZjZmNzRlMWU0NTQzMzBjYThkNGI0ZjMyNGRjMjM5ZGQxMDI4ZTI5Mjg1Mjc3MGNjZjg5MzhiODkifQ=="
 )
 
 headers = c(
@@ -30,11 +33,11 @@ headers = c(
   `user-agent` = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
   `x-shop` = "02b79j1bdbe1b168g4",
   `x-shop-platform` = "duanshu"
-)
+) 
 
 params = list(
   page = "1",
-  count = "1700"
+  count = "2000"
 ) 
 
 res <- httr::GET(url = "https://api.duanshu.com/admin/content/course/lists", httr::add_headers(.headers=headers), query = params, httr::set_cookies(.cookies = cookies)) 
@@ -54,7 +57,7 @@ lst$response$data %>%
   select(title, status, price, hashid, create_time) %>% 
   unnest() %>% 
   mutate(create_time = ymd_hms(create_time)) %>% 
-  filter(create_time >= ymd_hms("2026-11-22 00:00:00")) %>% 
+  filter(create_time >= ymd_hms("2026-12-01 00:00:00")) %>% 
   mutate(hashid = paste0("https://rstata.duanshu.com/#/course/", hashid)) %>% 
   rename(链接 = hashid) %>% 
   select(-create_time, -status, -price) %>% 
