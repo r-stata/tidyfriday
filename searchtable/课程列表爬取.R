@@ -6,15 +6,15 @@ cookies = c(
   MEIQIA_TRACK_ID = "3LPh7u9nLBszqvB5ksWJSNZQAAd",
   MEIQIA_VISIT_ID = "3LPh7q2sNqwKf5XHJbw5dS5RoXc",
   Hm_lvt_64c33900b1f45b302e16a732efb245b6 = "1793366917,1793383808,1794643427,1794736021",
-  `_clck` = "164110b^2^gbs^0^2444",
-  auid = "2c7231a9f8f44b92a29e5dad61df844b",
-  Hm_lvt_8659756219f35439f2eecb18bd255656 = "1796490827,1796577510,1796643711,1796651177",
-  Hm_lpvt_8659756219f35439f2eecb18bd255656 = "1796651177",
+  `_clck` = "164110b^2^gbt^0^2444",
+  Hm_lvt_8659756219f35439f2eecb18bd255656 = "1796577510,1796643711,1796651177,1796692973",
   HMACCOUNT = "F799D9102E45B06F",
-  ds_auth = "eyJ1aWQiOjEwOTczNiwic2lkIjoiMDJiNzlqMWJkYmUxYjE2OGc0IiwicnQiOiI3YTlkOGRhMzM4NzY0YTdmYWM1YjA5NjA2YWZkMjVhMyIsImV4cCI6MTc5NjY3Mjc4OH0.b6igHVsO2FWTttenZM6G69fkeP2WvgONeGSq6lv6FCs",
-  `ds-csrf-token` = "eyJpdiI6IlpiYlcrbkJqV0Q0T3BHbitjUWRmQ1E9PSIsInZhbHVlIjoicHRnaG5LQnZ3RGJkVUNiTXRaZ2RtXC8rSjJ0N0pralZvc0VSbWlkMXNiQ050Q1hHNTAwQUthZU5FTUhTdTJ5bkErSzdSOGh2N1RpazlZNkxCWTU4dXZBPT0iLCJtYWMiOiJhYmM5YTU1NTFhOGM0Mjc2OTBlMTYzMzg4ZjFlNDc3ZjAxYjhhMzUyOTQzZGZlMzgzNThjNGVjNWM2MjYwYmVhIn0=",
-  deprecated_duanshu_session = "eyJpdiI6ImE2N0RCOE1DVHRoc0kybzdWWWlcL0lnPT0iLCJ2YWx1ZSI6IjUydU9vNVNpYklBYVc3bThETGlwMWZWR3F2Zm5mSG5wb3VDMk54QkpvbHNKZjNcL3FHK2JucGZUZ01weFJsTTd6MmFXK0tzdkpVZ0NMT3cyT3pscFwvRkE9PSIsIm1hYyI6IjkwZTViZGRmNTMwODYyNmZhMjRkMGU3OGY4Nzg3MGQ3OTdkZTJhOTA5OWU5NDgzZGU1YzI0YWQ3ZWE4MDdkZTkifQ==",
-  `_clsk` = "1ajrbrs^1796651886329^5^1^i.clarity.ms/collect"
+  auid = "5b114c81eb2d425c80a902df006954d0",
+  Hm_lpvt_8659756219f35439f2eecb18bd255656 = "1796693279",
+  ds_auth = "eyJ1aWQiOjEwOTczNiwic2lkIjoiMDJiNzlqMWJkYmUxYjE2OGc0IiwicnQiOiJhNDg0YWU2ZTJhNTk0ZGE2YWZkNTk3ZjkyMDAxYzcyOSIsImV4cCI6MTc5Njc1OTIzMH0.UtYUJsgsAkGdBGnOez__itWPASS_fNF7AaGgb4jBJXQ",
+  `ds-csrf-token` = "eyJpdiI6IlVuZXMxaDNhcWpEVktPOHFYaXFNakE9PSIsInZhbHVlIjoiSHpnMGdyaGxYeGxNdzQyUGJ5bkViYVlyNUF2MlBKeERMY2Fzd0Iwak1XaDhIdm80bjNIZ0g4RDdzS0lRMFNxNlltdGdcLzcxTzV1RUR3RTdKdlZ4Z0FBPT0iLCJtYWMiOiI0YTEyZDVjYzUzNGVmYjk4YTU4ODkyNTkwMGYzZWU0NGZlZjI1YjI1MDVlZDViYzdjN2RjZGM4MmMwZDI1YTcxIn0=",
+  deprecated_duanshu_session = "eyJpdiI6IlBsWGhcL2FNMXZoSHdITDFITVl4c1wvZz09IiwidmFsdWUiOiJOb1FIeWc2NlNsUFRoMk5TNzZzdEdEUWExY1pEY2ZkOGpnUzBBYTI1U0trNkozZzBkQ3UyZ1BxMzdoUkJxRDJXWHJtb2djcGVGVTVHRWF1Y3JLS0FwQT09IiwibWFjIjoiMWUzYjQ5ZDYwYjgyYWQyZjQwZjQwMjIxOWRmMGU0ZTllYjdiZmE5MDkzODJmOGMyZmJkMTRiMDY5YmNmODU4ZSJ9",
+  `_clsk` = "1yaogp9^1796738095402^51^1^q.clarity.ms/collect"
 )
 
 headers = c(
@@ -57,7 +57,7 @@ lst$response$data %>%
   select(title, status, price, hashid, create_time) %>% 
   unnest() %>% 
   mutate(create_time = ymd_hms(create_time)) %>% 
-  filter(create_time >= ymd_hms("2026-12-01 00:00:00")) %>% 
+  filter(create_time >= ymd_hms("2026-12-07 00:00:00")) %>% 
   mutate(hashid = paste0("https://rstata.duanshu.com/#/course/", hashid)) %>% 
   rename(链接 = hashid) %>% 
   select(-create_time, -status, -price) %>% 

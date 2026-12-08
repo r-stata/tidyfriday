@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>curl → Python / R 代码转换器</title>
+  <meta name="description" content="把 curl 命令转换为 Python requests、R httr2 或 R httr 代码。纯前端运行，不上传数据。">
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">c2r</span>
+      <div>
+        <h1>curl → Python / R</h1>
+        <p>粘贴浏览器里的 curl 命令，直接得到可运行的请求代码。</p>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <span class="badge">本地运行 · 不上传数据</span>
+      <a class="link" href="https://github.com/curlconverter/curlconverter" target="_blank" rel="noopener">参考 curlconverter ↗</a>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="panel input-panel">
+      <div class="panel-head">
+        <div>
+          <h2>curl 命令</h2>
+          <p class="hint">支持引号、反斜杠续行、heredoc、环境变量</p>
+        </div>
+        <button id="clearBtn" class="btn btn-ghost" type="button">清空</button>
+      </div>
+
+      <div class="examples">
+        <span class="examples-label">示例</span>
+        <button class="example-chip" type="button" data-example="basic">基础 GET</button>
+        <button class="example-chip" type="button" data-example="json">POST JSON</button>
+        <button class="example-chip" type="button" data-example="form">表单 + Cookie</button>
+        <button class="example-chip" type="button" data-example="upload">文件上传</button>
+        <button class="example-chip" type="button" data-example="auth">认证 + 超时</button>
+      </div>
+
+      <label class="sr-only" for="curlInput">curl 命令输入框</label>
+      <textarea id="curlInput" class="curl-input" spellcheck="false" autocomplete="off"
+        placeholder="curl 'https://api.example.com/data' -H 'Authorization: Bearer xxx'"></textarea>
+
+      <div class="input-foot">
+        <span class="shortcut">⌘ / Ctrl + Enter 转换</span>
+        <button id="convertBtn" class="btn btn-primary" type="button">转换代码</button>
+      </div>
+
+      <div id="errorBox" class="error-box" hidden></div>
+    </section>
+
+    <section class="panel output-panel">
+      <div class="panel-head output-head">
+        <div>
+          <h2>生成代码</h2>
+          <p id="codeLangLabel" class="hint">R · httr</p>
+        </div>
+        <div class="output-actions">
+          <button id="copyBtn" class="btn btn-ghost" type="button">复制</button>
+          <button id="downloadBtn" class="btn btn-ghost" type="button">下载</button>
+        </div>
+      </div>
+
+      <div class="lang-tabs" role="tablist" aria-label="输出语言">
+        <button class="lang-tab active" type="button" role="tab" aria-selected="true" data-lang="r-httr">R · httr</button>
+        <button class="lang-tab" type="button" role="tab" aria-selected="false" data-lang="r-httr2">R · httr2</button>
+        <button class="lang-tab" type="button" role="tab" aria-selected="false" data-lang="python">Python · requests</button>
+      </div>
+
+      <div id="meta" class="meta"></div>
+
+      <div id="warningBox" class="warning-box" hidden>
+        <strong>转换提示</strong>
+        <ul id="warningList"></ul>
+      </div>
+
+      <div class="code-wrap">
+        <pre id="codeOutput" class="code-output" aria-live="polite"></pre>
+      </div>
+
+      <p class="footnote">仅覆盖 HTTP/HTTPS 常用选项；证书、代理认证、复杂 shell 语法请人工复核生成结果。<span class="credit">网页开发：微信公众号 RStata</span></p>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
