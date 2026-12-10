@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SVG 统计图表修整工具</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="app">
+
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark"></span>SVG 图表修整工具<span class="credit-badge">应用开发：微信公众号 RStata</span></div>
+    <div class="tool-group">
+      <label class="btn btn-primary" title="上传 SVG 图表">上传 SVG<input type="file" id="fileInput" accept=".svg,image/svg+xml" hidden></label>
+      <button class="btn" id="demoBtn" title="生成一个示例图表">示例图表</button>
+    </div>
+    <div class="tool-group">
+      <button class="btn" id="addTextBtn">＋文本</button>
+      <button class="btn" id="addRectBtn">＋矩形</button>
+      <button class="btn" id="addLineBtn">＋线条</button>
+    </div>
+    <div class="tool-group">
+      <button class="btn icon-btn" id="selectAllBtn" title="全选所有元素 (Ctrl/⌘+A)">全选</button>
+      <button class="btn icon-btn" id="undoBtn" title="撤销 (Ctrl+Z)">撤销</button>
+      <button class="btn icon-btn" id="redoBtn" title="重做 (Ctrl+Shift+Z)">重做</button>
+      <button class="btn icon-btn danger" id="deleteBtn" title="删除选中元素 (Delete)">删除</button>
+    </div>
+    <div class="tool-group zoom-group">
+      <button class="btn icon-btn" id="zoomOutBtn" title="缩小">−</button>
+      <span id="zoomLabel" class="zoom-label">100%</span>
+      <button class="btn icon-btn" id="zoomInBtn" title="放大">＋</button>
+      <button class="btn" id="fitBtn" title="适应窗口">适应</button>
+    </div>
+    <div class="tool-group"><label class="check"><input type="checkbox" id="snapToggle" checked> 吸附对齐</label></div>
+    <div class="tool-group export-group">
+      <label class="mini-label" for="dpiInput">DPI</label>
+      <input type="number" id="dpiInput" class="num-input dpi" value="300" min="72" max="2400" step="1">
+      <div class="fmt-group" id="formatGroup">
+        <button class="fmt-btn active" data-format="png">PNG</button>
+        <button class="fmt-btn" data-format="jpg">JPG</button>
+        <button class="fmt-btn" data-format="jpeg">JPEG</button>
+        <button class="fmt-btn" data-format="pdf">PDF</button>
+      </div>
+      <button class="btn btn-accent" id="exportBtn">导出</button>
+    </div>
+    <button class="btn help-btn" id="helpBtn" title="使用说明">?</button>
+  </header>
+
+  <main class="main">
+    <aside class="panel layers-panel">
+      <div class="panel-head">
+        <span>图层 <em id="layerCount">0</em></span>
+        <input type="search" id="layerSearch" class="search" placeholder="筛选元素…">
+      </div>
+      <div id="layerList" class="layer-list"></div>
+      <div class="panel-foot">单击选中 · Shift 多选 · 眼睛图标切换显示</div>
+    </aside>
+
+    <section class="stage-wrap">
+      <div id="stage" class="stage">
+        <svg id="stageSvg" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" preserveAspectRatio="xMidYMid meet">
+          <defs id="dynDefs"></defs>
+          <g id="artwork"></g>
+          <g id="overlay" data-editor-ui="1"></g>
+        </svg>
+        <div id="emptyHint" class="empty-hint">
+          <div class="empty-card">
+            <div class="empty-title">打开一张 SVG 统计图表开始修整</div>
+            <div class="empty-sub">支持 Stata / R / Python 等工具导出的 SVG 文件</div>
+            <div class="empty-actions">
+              <label class="btn btn-primary">选择 SVG 文件<input type="file" id="fileInput2" accept=".svg,image/svg+xml" hidden></label>
+              <button class="btn" id="demoBtn2">加载示例</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="statusbar">
+        <span id="statusText">尚未载入图表</span>
+        <span id="statusHint">滚轮缩放 · 空格/中键拖动平移 · Ctrl/⌘+A 全选整体拖动 · Delete 删除 · Ctrl+Z 撤销</span>
+      </div>
+    </section>
+
+    <aside class="panel inspector-panel">
+      <div class="panel-head"><span>属性</span><span id="selLabel" class="sel-label">未选中元素</span></div>
+      <div id="inspector" class="inspector"></div>
+    </aside>
+  </main>
+</div>
+
+<div id="helpModal" class="modal hidden">
+  <div class="modal-card">
+    <div class="modal-head"><strong>使用说明</strong><button class="btn icon-btn" id="closeHelpBtn">×</button></div>
+    <div class="modal-body">
+      <ol>
+        <li><b>载入</b>：上传 SVG，或点「示例图表」快速体验。滚轮缩放画布，空格+拖动或中键拖动平移。</li>
+        <li><b>选中与变形</b>：点击元素选中，Shift 多选；点工具栏「全选」或按 Ctrl/⌘+A 可选中全部元素，拖动其中任意一个即可整体移动。拖动时靠近其他元素边缘/中心会自动吸附并显示粉色参考线；多选后右侧「自动对齐」可一键对齐或等距分布；四周控制点可缩放，上方圆点可旋转。</li>
+        <li><b>区域填充</b>：选中矩形/路径等封闭图形后，在「填充」中选择纯色、几十种预置纹理或上传图片，可调整透明度与纹理颜色。</li>
+        <li><b>线条端点 / 弯曲 / 旋转</b>：选中线条后出现红色端点控制柄（可拖动延长/缩短，靠近其他端点自动吸附）、青色弯曲控制点（拖离中点使线条弯曲成曲线）、上方青色旋转手柄（拖动旋转，Shift 吸附 15°）；右侧面板也能精确设置弯曲度、首尾箭头样式与颜色。</li>
+        <li><b>文本与字体</b>：点「＋文本」后在画布上点击放置，右侧可直接改内容、字号与字体。字体下拉分三组：系统字体、本地字体（font 文件夹的霞鹜文楷/宋体/Fira Code 等）、<b>☁ 在线网络字体</b>（需联网，含思源宋体、思源黑体、繁体、马善政楷书、站酷系列、Playfair Display、Inter 等）。在线字体按需加载、不占本地空间；导出时会自动按图表实际字符请求子集并内嵌，保证导出字体与预览一致。两种情况会回退系统字体：超大本地字体（64MB 宋体 ttc，避免卡死）、以及在线字体网络不可用。</li>
+        <li><b>图层顺序</b>：图层面板每行有 ↑ / ↓ 按钮，属性面板底部有「置于顶层 / 上移一层 / 下移一层 / 置于底层」；快捷键 Ctrl/⌘+] 上移、Ctrl/⌘+[ 下移，加 Shift 置顶/置底。</li>
+        <li><b>导出</b>：设置 DPI（默认 300）和格式（PNG/JPG/JPEG/PDF）后点「导出」，按原始物理尺寸输出高分辨率图片。</li>
+      </ol>
+      <p class="tip">提示：Ctrl+Z / Ctrl+Shift+Z 撤销重做；方向键微调位置；Esc 取消当前操作。</p>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<script src="js/textures.js"></script>
+<script src="js/fonts.js"></script>
+<script src="js/exporter.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
