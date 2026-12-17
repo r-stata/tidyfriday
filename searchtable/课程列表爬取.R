@@ -6,13 +6,13 @@ cookies = c(
   MEIQIA_TRACK_ID = "3LPh7u9nLBszqvB5ksWJSNZQAAd",
   MEIQIA_VISIT_ID = "3LPh7q2sNqwKf5XHJbw5dS5RoXc",
   Hm_lvt_64c33900b1f45b302e16a732efb245b6 = "1793366917,1793383808,1794643427,1794736021",
-  Hm_lvt_8659756219f35439f2eecb18bd255656 = "1796651177,1796692973,1796836261,1796842368",
-  `_clck` = "164110b^2^gbv^0^2444",
-  auid = "ccebfee785b94874bceb45f11c88e060",
-  ds_auth = "eyJ1aWQiOjEwOTczNiwic2lkIjoiMDJiNzlqMWJkYmUxYjE2OGc0IiwicnQiOiJlMDM1NjRjZTA3YTI0NmMwODFkNzQwZDgxODQ5MjhlZiIsImV4cCI6MTc5Njk0MTA1Mn0.uNOyTf99cb6CdxK02SKYIY760zDbsv87LMMrqJjII1A",
-  `_clsk` = "veyr5g^1796919453672^18^1^h.clarity.ms/collect",
-  `ds-csrf-token` = "eyJpdiI6ImNta0l6RVpVUmc3YWhxelUzbTdydHc9PSIsInZhbHVlIjoiQWlCSnZXUjZ5VitPcEtWbVl2Q0ZIVEZlVnRcL29weTlpUnZYZWtBQVowRHpUSlNZNnl3U2JGWDN2ZDJjOEsrUklIRDRpK29OSjVheTExZEFIOUZya3dBPT0iLCJtYWMiOiIxZDI2MDAxNDczNjMzN2Q0MmI2MGZkNjg1ZDg0MWM1Yzc2Yjk2NmJjNDE0YTU4NjhkYWExMjM4MzVkMjA5NjA4In0=",
-  deprecated_duanshu_session = "eyJpdiI6Ind4U2R1bWxteWpadGU0NmRiQzgrSnc9PSIsInZhbHVlIjoiZDZGOGUyUzhFTnpiR0o4RThFOTRJVDZJQWt4cGl2aE8xQm1NTWIrTmZVWUl6NUZZVlpyU3pPUHpsSFA0OTFzQkhVXC92ZkpENWxRYXBZbUkzMnNWZG1RPT0iLCJtYWMiOiI3YmQyNjk5ZmM5NzM3NjA5MDZhNmRiMmI4YmZiZjgwY2EzMzk3ZDBkOWFkODk3OTZlNTQzM2JjZjE1NzE1ZGE2In0="
+  `_clck` = "164110b^2^gbx^0^2444",
+  Hm_lvt_8659756219f35439f2eecb18bd255656 = "1796842368,1796920076,1796969237,1797076947",
+  auid = "b581e56632c24307a4b9fdbdf395f75d",
+  `_clsk` = "oz3wwd^1797080795404^5^1^e.clarity.ms/collect",
+  ds_auth = "eyJ1aWQiOjEwOTczNiwic2lkIjoiMDJiNzlqMWJkYmUxYjE2OGc0IiwicnQiOiJlMmM2NDA3ZjM0Mzk0YjY5Yjc3MmI5MTYzNmMwMDNlMSIsImV4cCI6MTc5NzEwMjQwMH0.8F9o6XbTeP4Lu3GCKi-EhMcWtcfEKT3772Gl0qf6fHY",
+  `ds-csrf-token` = "eyJpdiI6IktuRWpEaDZFanNhaE9vV2tReXlNTHc9PSIsInZhbHVlIjoicjVUMDJaUDlKUGYrWGw0TU14ZzUxMGVsQk5hdHpibXQ2cVF4N1I2VVlcL1VBQ3JtWkhLajV2bWw2UjdJT3ZXMlRTVGc5blhGV2ZPWDNzXC9Vb2lpdTRmZz09IiwibWFjIjoiZjYzZGY4Y2UwYjZlMGFiNTNlZjEwMDQ3YTM0YjBjOGZkNTRjNGU4ZWM2ZGNjNmQ0Mjk1NGQwMGI5YWZhZTJhMCJ9",
+  deprecated_duanshu_session = "eyJpdiI6Im1xUmFubmt5NjAwQ3F6UU0zeUxMR1E9PSIsInZhbHVlIjoiYUt2b1RhZTNlUGRvNW9NK1FvRnR3RnpXNmNPYWdoNU1GcHdZYVpqWmJHTzJIUzNodWdRSTdlTWU1TVNkQ1lmNGhvVEc5ZmROeVRKNjVaY29TZkpmdVE9PSIsIm1hYyI6ImFlMjRlNDM2ZmRmOTg2NjU0Y2M5NjhkZjBkMDgxNGM0YTNhYmRmOGMxN2I0MDRmNThlNTk3MjMwY2NlMjFlODMifQ=="
 )
 
 headers = c(
@@ -55,7 +55,7 @@ lst$response$data %>%
   select(title, status, price, hashid, create_time) %>% 
   unnest() %>% 
   mutate(create_time = ymd_hms(create_time)) %>% 
-  filter(create_time >= ymd_hms("2026-12-07 00:00:00")) %>% 
+  dplyr::filter(create_time >= ymd_hms("2026-12-08 00:00:00")) %>% 
   mutate(hashid = paste0("https://rstata.duanshu.com/#/course/", hashid)) %>% 
   rename(链接 = hashid) %>% 
   select(-create_time, -status, -price) %>% 
@@ -77,7 +77,7 @@ df %>%
     T ~ "课程"
   )) %>% 
   select(-price) %>% 
-  filter(status != 0) %>% 
+  dplyr::filter(status != 0) %>% 
   select(-status) %>% 
   arrange(class) %>% 
   mutate(hashid = paste0("https://rstata.duanshu.com/#/course/", hashid)) %>% 
@@ -178,12 +178,12 @@ beautify_style <- htmltools::tags$style(htmltools::HTML(
    table.dataTable tbody tr:hover td{background:#eef3ff !important}
    table.dataTable tbody a{color:#3b6fe0;text-decoration:none}
    table.dataTable tbody a:hover{text-decoration:underline}
-   .dataTables_wrapper .dataTables_filter input,.dataTables_wrapper tfoot input,.dataTables_wrapper .form-control{border:1px solid #d7e0f3 !important;border-radius:9px !important;padding:6px 11px !important;outline:none;box-shadow:none !important}
+   .dataTables_wrapper .dataTables_dplyr::filter input,.dataTables_wrapper tfoot input,.dataTables_wrapper .form-control{border:1px solid #d7e0f3 !important;border-radius:9px !important;padding:6px 11px !important;outline:none;box-shadow:none !important}
    .dataTables_wrapper input:focus{border-color:#3b6fe0 !important;box-shadow:0 0 0 3px rgba(59,111,224,.15) !important}
    .dataTables_wrapper tfoot th{background:#fbfcfe}
    .dt-buttons .dt-button{background:linear-gradient(180deg,#4a7df0,#3b6fe0) !important;color:#fff !important;border:none !important;border-radius:10px !important;padding:8px 16px !important;font-size:13px !important;font-weight:600 !important;box-shadow:0 4px 12px rgba(59,111,224,.28) !important;margin:0 8px 8px 0 !important;transition:transform .12s ease,box-shadow .12s ease}
    .dt-buttons .dt-button:hover{transform:translateY(-1px);box-shadow:0 7px 18px rgba(59,111,224,.38) !important}
-   .dataTables_wrapper .dataTables_length select,.dataTables_wrapper .dataTables_length,.dataTables_wrapper .dataTables_info,.dataTables_wrapper .dataTables_filter label{color:#56627a !important;font-size:13px}
+   .dataTables_wrapper .dataTables_length select,.dataTables_wrapper .dataTables_length,.dataTables_wrapper .dataTables_info,.dataTables_wrapper .dataTables_dplyr::filter label{color:#56627a !important;font-size:13px}
    .dataTables_paginate .paginate_button{border:1px solid #e1e8f5 !important;border-radius:8px !important;color:#3b6fe0 !important;background:#fff !important;margin-left:4px !important}
    .dataTables_paginate .paginate_button:hover{background:#eef3ff !important;border-color:#3b6fe0 !important}
    .dataTables_paginate .paginate_button.current,.dataTables_paginate .paginate_button.current:hover{background:#3b6fe0 !important;color:#fff !important;border-color:#3b6fe0 !important}
@@ -220,7 +220,7 @@ batch_style <- htmltools::tags$style(htmltools::HTML(
    .dataTables_wrapper .btn-sel{border:1px solid #d7e0f3;background:#fff;color:#36405a;padding:7px 14px;border-radius:9px;cursor:pointer;font-size:13px;font-weight:600;transition:.15s}
    .dataTables_wrapper .btn-sel:hover{border-color:#3b6fe0;color:#3b6fe0}
    .dataTables_wrapper .btn-sel.primary{background:linear-gradient(180deg,#4a7df0,#3b6fe0);color:#fff;border:none}
-   .dataTables_wrapper .btn-sel.primary:hover{filter:brightness(1.05)}
+   .dataTables_wrapper .btn-sel.primary:hover{dplyr::filter:brightness(1.05)}
    .dataTables_wrapper .btn-sel:disabled{opacity:.5;cursor:not-allowed}
    .dataTables_wrapper .chk{width:16px;height:16px;cursor:pointer;accent-color:#3b6fe0;vertical-align:middle}
    table.dataTable tbody tr.selected td{background:#eef3ff !important}"
@@ -237,9 +237,9 @@ batch_script <- htmltools::tags$script(htmltools::HTML(
     function ensureSelbar(){
       var w=document.querySelector('.dataTables_wrapper'); if(!w||document.getElementById('selbar')) return;
       var bar=document.createElement('div'); bar.className='selbar'; bar.id='selbar';
-      bar.innerHTML='<span class=\"info\" id=\"selInfo\">已选 <b>0</b> 项</span><button class=\"btn-sel\" id=\"selectAllFiltered\">全选筛选结果</button><button class=\"btn-sel primary\" id=\"copySelected\" disabled>复制选中</button><button class=\"btn-sel\" id=\"clearSel\">清除</button>';
+      bar.innerHTML='<span class=\"info\" id=\"selInfo\">已选 <b>0</b> 项</span><button class=\"btn-sel\" id=\"selectAlldplyr::filtered\">全选筛选结果</button><button class=\"btn-sel primary\" id=\"copySelected\" disabled>复制选中</button><button class=\"btn-sel\" id=\"clearSel\">清除</button>';
       w.insertBefore(bar, w.firstChild);
-      document.getElementById('selectAllFiltered').addEventListener('click', function(){ var a=api(); if(!a) return; a.rows({search:'applied'}).every(function(){ var d=this.data(); selMap[d[1]]={t:d[0], l:d[1]}; }); syncSelUI(); ensureChecks(); });
+      document.getElementById('selectAlldplyr::filtered').addEventListener('click', function(){ var a=api(); if(!a) return; a.rows({search:'applied'}).every(function(){ var d=this.data(); selMap[d[1]]={t:d[0], l:d[1]}; }); syncSelUI(); ensureChecks(); });
       document.getElementById('copySelected').addEventListener('click', function(){ var keys=Object.keys(selMap); if(!keys.length) return; var text=keys.map(function(k){ return selMap[k].t+'：'+selMap[k].l; }).join('\\n'); copyText(text, this); });
       document.getElementById('clearSel').addEventListener('click', function(){ selMap={}; syncSelUI(); ensureChecks(); });
     }
@@ -274,7 +274,7 @@ batch_script <- htmltools::tags$script(htmltools::HTML(
 
 # 三层递进检索（仅检索名称列）：复刻 index.html 的交互到 DT 版
 stage_style <- htmltools::tags$style(htmltools::HTML(
-  ".dataTables_wrapper .dataTables_filter{display:none!important}
+  ".dataTables_wrapper .dataTables_dplyr::filter{display:none!important}
    .dataTables_wrapper .searchbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#fff;border:1px solid #e6ecf7;border-radius:12px;padding:10px 14px;margin:0 0 14px}
    .dataTables_wrapper .searchbar .stage-info{color:#56627a;font-size:12px;margin-right:2px}
    .dataTables_wrapper .searchbar .search{position:relative}
@@ -291,7 +291,7 @@ stage_style <- htmltools::tags$style(htmltools::HTML(
 stage_script <- htmltools::tags$script(htmltools::HTML(
   "(function(){
     var qs=['','',''];
-    var searchFilterInstalled=false;
+    var searchdplyr::filterInstalled=false;
     var table=null;
     function J(){ return window.jQuery||window.$; }
     function getTable(){
@@ -300,8 +300,8 @@ stage_script <- htmltools::tags$script(htmltools::HTML(
       if(t&&j&&j.fn.dataTable&&j.fn.dataTable.isDataTable(t)) table=j(t).DataTable();
       return table;
     }
-    function installFilter(){
-      var j=J(); if(!j||!j.fn.dataTable||searchFilterInstalled) return;
+    function installdplyr::filter(){
+      var j=J(); if(!j||!j.fn.dataTable||searchdplyr::filterInstalled) return;
       j.fn.dataTable.ext.search.push(function(settings, data, dataIndex){
         var cb=document.getElementById('hideOldChecked');
         if(cb && cb.checked && /旧版本|不建议/.test(String(data[0]==null?'':data[0]))) return false;
@@ -311,7 +311,7 @@ stage_script <- htmltools::tags$script(htmltools::HTML(
         }
         return true;
       });
-      searchFilterInstalled=true;
+      searchdplyr::filterInstalled=true;
     }
     function ensureSearchbar(){
       var w=document.querySelector('.dataTables_wrapper'); if(!w||document.getElementById('oldSearchbar')) return;
@@ -331,19 +331,19 @@ stage_script <- htmltools::tags$script(htmltools::HTML(
       });
       var cb=document.getElementById('hideOldChecked');
       if(cb) cb.addEventListener('change', function(){ var dt=getTable(); if(dt) dt.draw(); else updateCounts(); });
-      installFilter();
+      installdplyr::filter();
       setTimeout(updateCounts, 50);
     }
     function updateCounts(){
       var dt=getTable(), info=document.getElementById('stageInfo'); if(!dt||!info) return;
       var cb=document.getElementById('hideOldChecked');
-      var data=dt.rows().data().toArray(), stages=[cb && cb.checked ? data.filter(function(r){ return !/旧版本|不建议/.test(String(r[0]==null?'':r[0])); }) : data];
-      qs.forEach(function(q){ q=q.trim().toLowerCase(); var prev=stages[stages.length-1]; stages.push(q? prev.filter(function(r){ return String(r[0]==null?'':r[0]).toLowerCase().indexOf(q)!==-1; }) : prev); });
+      var data=dt.rows().data().toArray(), stages=[cb && cb.checked ? data.dplyr::filter(function(r){ return !/旧版本|不建议/.test(String(r[0]==null?'':r[0])); }) : data];
+      qs.forEach(function(q){ q=q.trim().toLowerCase(); var prev=stages[stages.length-1]; stages.push(q? prev.dplyr::filter(function(r){ return String(r[0]==null?'':r[0]).toLowerCase().indexOf(q)!==-1; }) : prev); });
       var marks=['①','②','③'], parts=[];
       for(var i=0;i<3;i++){ if(qs[i].trim()) parts.push(marks[i]+' '+stages[i+1].length); }
       info.textContent=parts.length?parts.join(' → ')+'；':'';
     }
-    function init(){ ensureSearchbar(); installFilter(); updateCounts(); }
+    function init(){ ensureSearchbar(); installdplyr::filter(); updateCounts(); }
     document.addEventListener('init.dt', init);
     document.addEventListener('draw.dt', function(){ setTimeout(updateCounts, 10); });
     [200,500,1000,2000].forEach(function(t){ setTimeout(init, t); });
@@ -451,7 +451,7 @@ tbody tr:hover{background:#f7f9fd}
 .title-cell{font-weight:600;max-width:560px}
 .links a{display:inline-block;margin-right:8px;padding:6px 13px;border-radius:9px;font-size:13px;text-decoration:none;font-weight:600}
 .links a.m{background:rgba(59,111,224,.1);color:var(--accent)} .links a.p{background:rgba(39,176,111,.12);color:var(--c-data)}
-.links a:hover{filter:brightness(.96);text-decoration:underline}
+.links a:hover{dplyr::filter:brightness(.96);text-decoration:underline}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:12px;transition:.18s}
 .card:hover{transform:translateY(-3px);box-shadow:0 12px 28px rgba(21,35,63,.16)}
@@ -472,8 +472,8 @@ tbody tr:hover{background:#f7f9fd}
 .pgsize select{border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13px;outline:none;background:#fbfcfe;cursor:pointer;transition:.18s}
 .pgsize select:focus{border-color:var(--accent)}
 .chk{width:16px;height:16px;cursor:pointer;accent-color:var(--accent);vertical-align:middle}
-.filter-old{display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-size:13px;white-space:nowrap;cursor:pointer;user-select:none}
-.filter-old:hover{color:var(--accent)}
+.dplyr::filter-old{display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-size:13px;white-space:nowrap;cursor:pointer;user-select:none}
+.dplyr::filter-old:hover{color:var(--accent)}
 tr.selected{background:#eef3ff}
 .card.selected{border-color:var(--accent);box-shadow:0 0 0 2px rgba(59,111,224,.22)}
 .copy-btn{border:1px solid var(--line);background:#fff;color:var(--muted);border-radius:9px;padding:6px 12px;cursor:pointer;font-size:13px;font-weight:600;transition:.18s;white-space:nowrap}
@@ -525,7 +525,7 @@ footer{max-width:1180px;margin:0 auto;padding:24px;text-align:center;color:var(-
           <button type="button" class="clear" title="清空本层检索">×</button>
         </div>
       </div>
-      <label class="filter-old" title="勾选后隐藏名称含「旧版本」或「不建议」的条目"><input type="checkbox" class="chk" id="hideOld" checked />去除旧版本</label>
+      <label class="dplyr::filter-old" title="勾选后隐藏名称含「旧版本」或「不建议」的条目"><input type="checkbox" class="chk" id="hideOld" checked />去除旧版本</label>
       <label class="pgsize">每页
         <select id="pageSize">
           <option value="10">10</option>
@@ -544,7 +544,7 @@ footer{max-width:1180px;margin:0 auto;padding:24px;text-align:center;color:var(-
   </section>
   <div class="selbar" id="selbar">
     <span class="info">已选 <b id="selCount">0</b> 项</span>
-    <button class="btn-sel" id="selectAllFiltered">全选筛选结果</button>
+    <button class="btn-sel" id="selectAlldplyr::filtered">全选筛选结果</button>
     <button class="btn-sel primary" id="copySelected">复制选中</button>
     <button class="btn-sel" id="clearSel">清空选择</button>
   </div>
@@ -589,12 +589,12 @@ function isOld(d){
   var t=String(d["标题"]||"");
   return t.indexOf("旧版本")!==-1 || t.indexOf("不建议")!==-1;
 }
-function filtered(){
+function dplyr::filtered(){
   var qs=state.qs.map(function(s){ return String(s==null?"":s).trim().toLowerCase(); });
-  var stages=[DATA.filter(function(d){ return (state.cat==="全部" || d["类别"]===state.cat) && !(state.hideOld && isOld(d)); })];
+  var stages=[DATA.dplyr::filter(function(d){ return (state.cat==="全部" || d["类别"]===state.cat) && !(state.hideOld && isOld(d)); })];
   qs.forEach(function(q){
     var prev=stages[stages.length-1];
-    stages.push(prev.filter(function(d){ return matchQuery(d, q); }));
+    stages.push(prev.dplyr::filter(function(d){ return matchQuery(d, q); }));
   });
   state.stageCounts=[stages[1].length, stages[2].length, stages[3].length];
   return stages[3];
@@ -698,7 +698,7 @@ function renderPager(total){
   box.appendChild(mk("末页 »", state.page>=pages, pages));
 }
 function renderAll(){
-  var all=filtered();
+  var all=dplyr::filtered();
   var rows=pageRows(all);
   if(state.view==="table"){
     document.getElementById("tableView").style.display="";
@@ -731,18 +731,18 @@ function syncSelUI(){
   var sc=document.getElementById("selCount"); if(sc) sc.textContent=n;
   var cs=document.getElementById("copySelected"); if(cs) cs.disabled=(n===0);
   var sap=document.getElementById("selectAllPage");
-  if(sap){ var pageKeys=pageRows(filtered()).map(function(d){ return d["链接"]; }); var onPage=pageKeys.length>0 && pageKeys.every(function(k){ return state.selected.has(k); }); var some=pageKeys.some(function(k){ return state.selected.has(k); }); sap.checked=onPage; sap.indeterminate=(!onPage && some); }
+  if(sap){ var pageKeys=pageRows(dplyr::filtered()).map(function(d){ return d["链接"]; }); var onPage=pageKeys.length>0 && pageKeys.every(function(k){ return state.selected.has(k); }); var some=pageKeys.some(function(k){ return state.selected.has(k); }); sap.checked=onPage; sap.indeterminate=(!onPage && some); }
 }
 document.getElementById("selectAllPage").addEventListener("change", function(){
-  var pageKeys=pageRows(filtered()).map(function(d){ return d["链接"]; });
+  var pageKeys=pageRows(dplyr::filtered()).map(function(d){ return d["链接"]; });
   if(this.checked){ pageKeys.forEach(function(k){ state.selected.add(k); }); } else { pageKeys.forEach(function(k){ state.selected.delete(k); }); }
-  syncSelUI(); renderTable(pageRows(filtered()));
+  syncSelUI(); renderTable(pageRows(dplyr::filtered()));
 });
-document.getElementById("selectAllFiltered").addEventListener("click", function(){
-  filtered().forEach(function(d){ state.selected.add(d["链接"]); }); syncSelUI(); renderAll();
+document.getElementById("selectAlldplyr::filtered").addEventListener("click", function(){
+  dplyr::filtered().forEach(function(d){ state.selected.add(d["链接"]); }); syncSelUI(); renderAll();
 });
 document.getElementById("copySelected").addEventListener("click", function(){
-  var items=DATA.filter(function(d){ return state.selected.has(d["链接"]); });
+  var items=DATA.dplyr::filter(function(d){ return state.selected.has(d["链接"]); });
   if(!items.length) return;
   var text=items.map(function(d){ return d["标题"] + "：" + d["链接"]; }).join(String.fromCharCode(10));
   copyText(text, this);
@@ -750,7 +750,7 @@ document.getElementById("copySelected").addEventListener("click", function(){
 document.getElementById("clearSel").addEventListener("click", function(){ state.selected.clear(); syncSelUI(); renderAll(); });
 document.getElementById("hideOld").addEventListener("change", function(){
   state.hideOld=this.checked; state.page=1;
-  var keys=new Set(filtered().map(function(d){ return d["链接"]; }));
+  var keys=new Set(dplyr::filtered().map(function(d){ return d["链接"]; }));
   state.selected.forEach(function(k){ if(!keys.has(k)) state.selected.delete(k); });
   renderAll();
 });
@@ -773,7 +773,7 @@ document.getElementById("pageSize").addEventListener("change", function(e){
   var v=e.target.value; state.pageSize=(v==="all"?"all":parseInt(v,10)); state.page=1; renderAll();
 });
 document.getElementById("download").addEventListener("click", function(){
-  var rows=filtered();
+  var rows=dplyr::filtered();
   var q=String.fromCharCode(34), nl=String.fromCharCode(10);
   var head=["标题","链接","类别","PC端链接"];
   var out=[head.join(",")];
@@ -807,7 +807,7 @@ lst$response$data %>%
   select(title, hashid, price, create_time, subscribe) %>% 
   unnest() %>% 
   mutate(create_time = lubridate::ymd_hms(create_time)) %>% 
-  filter(create_time >= ymd("2025-01-01")) %>% 
+  dplyr::filter(create_time >= ymd("2025-01-01")) %>% 
   arrange(desc(subscribe)) %>% 
   mutate(class = case_when(
     price == "1000.00" ~ "数据资料",
@@ -827,7 +827,7 @@ lst$response$data %>%
 
 # 系列课程订阅排行榜
 dfb %>% 
-  filter(class == "数据资料") %>% 
+  dplyr::filter(class == "数据资料") %>% 
   select(title, create_time) %>% 
   set_names("课程名称", "创建时间") %>% 
   mutate(排名 = row_number()) %>% 
@@ -836,7 +836,7 @@ dfb %>%
   kableExtra::kable()
   
 dfb %>% 
-  filter(class == "数据资料")
+  dplyr::filter(class == "数据资料")
 
 dfb %>% 
   write_csv("classdata.csv")
